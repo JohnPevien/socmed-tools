@@ -1,4 +1,26 @@
-import Image from "next/image";
+// This page renders the ThumbnailGrabber component
+'use client';
+
+import ThumbnailGrabber from '@/components/ThumbnailGrabber';
+
+export default function Home() {
+  return (
+    <main className="container mx-auto p-4">
+      <ThumbnailGrabber />
+    </main>
+  );
+}
+
+import ThumbnailGrabber from '@/components/ThumbnailGrabber';
+
+
+export default function Home() {
+  return (
+    <main className="container mx-auto p-4">
+      <ThumbnailGrabber />
+    </main>
+  );
+}
 
 export default function Home() {
   return (
@@ -97,7 +119,4 @@ export default function Home() {
           />
           Go to nextjs.org →
         </a>
-      </footer>
-    </div>
-  );
-}
+      
