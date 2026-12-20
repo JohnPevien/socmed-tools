@@ -18,7 +18,9 @@ export interface OgData {
   twitterCard: TwitterCardType;
 }
 
-export type ParsedMetaTags = OgData;
+export type ParsedMetaTags = Omit<OgData, "twitterCard"> & {
+  twitterCard?: TwitterCardType;
+};
 
 export interface ImageDimensions {
   width: number;
@@ -110,22 +112,34 @@ export function extractDomain(url: string): string {
   const trimmed = url.trim();
   if (!trimmed) return "";
   if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return "";
+  const isHostPort = /^[^/?#\s:]+:\d+(?:[/?#]|$)/.test(trimmed);
   const withScheme = trimmed.startsWith("//")
     ? `https:${trimmed}`
-    : /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)
+    : /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed)
       ? trimmed
-      : `https://${trimmed}`;
+      : isHostPort
+        ? `https://${trimmed}`
+        : /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)
+          ? trimmed
+          : `https://${trimmed}`;
   try {
     const hostname = new URL(withScheme).hostname.toLowerCase();
-    return hostname.replace(/^www\./, "").replace(/\.$/, "");
+    if (hostname) {
+      return hostname.replace(/^www\./, "").replace(/\.$/, "");
+    }
+    if (!isHostPort) return "";
   } catch {
-    const withoutScheme = trimmed
-      .replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, "")
-      .replace(/^\/\//, "");
-    const host = withoutScheme.split(/[/?#]/)[0]?.split(":")[0] ?? "";
-    const cleaned = host.toLowerCase().replace(/^www\./, "");
-    return /\s/.test(cleaned) ? "" : cleaned;
+    // Fall through to manual host parsing below.
   }
+  const withoutScheme = trimmed
+    .replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, "")
+    .replace(/^\/\//, "");
+  const host = withoutScheme.split(/[/?#]/)[0]?.split(":")[0] ?? "";
+  const cleaned = host
+    .toLowerCase()
+    .replace(/^www\./, "")
+    .replace(/\.$/, "");
+  return /\s/.test(cleaned) ? "" : cleaned;
 }
 
 /** Normalize a hex color (`#rgb`, `#rrggbb`, with or without `#`) to lowercase `#rrggbb`. */
@@ -155,7 +169,8 @@ function readTagAttributes(tag: string): Record<string, string> {
 }
 
 function readDocumentTitle(html: string): string {
-  const match = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  const match =
+    /<title\b(?:[^>"']|"[^"]*"|'[^']*')*>([\s\S]*?)<\/title>/i.exec(html);
   if (!match) return "";
   return decodeHtmlEntities(match[1].replace(/<[^>]+>/g, " "))
     .replace(/\s+/g, " ")
@@ -177,7 +192,7 @@ function normalizeTwitterCard(value: string | undefined): TwitterCardType {
  */
 export function parseHtmlMetaTags(html: string): ParsedMetaTags {
   const found: Record<string, string> = {};
-  const metaPattern = /<meta\b[^>]*>/gi;
+  const metaPattern = /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
   let tagMatch: RegExpExecArray | null;
   while ((tagMatch = metaPattern.exec(html)) !== null) {
     const attrs = readTagAttributes(tagMatch[0]);
@@ -201,7 +216,9 @@ export function parseHtmlMetaTags(html: string): ParsedMetaTags {
       found["og:image:secure_url"] ||
       found["twitter:image"] ||
       "",
-    twitterCard: normalizeTwitterCard(found["twitter:card"]),
+    twitterCard: found["twitter:card"]
+      ? normalizeTwitterCard(found["twitter:card"])
+      : undefined,
   };
 }
 

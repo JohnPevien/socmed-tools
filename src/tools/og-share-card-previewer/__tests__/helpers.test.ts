@@ -102,16 +102,52 @@ describe("parseHtmlMetaTags", () => {
     expect(parsed.title).toBe("First");
   });
 
-  it("defaults twitterCard to summary_large_image and validates values", () => {
-    expect(parseHtmlMetaTags('<meta property="og:title" content="Hi" />').twitterCard).toBe(
-      "summary_large_image",
-    );
+  it("returns undefined twitterCard when absent and validates present values", () => {
+    expect(
+      parseHtmlMetaTags('<meta property="og:title" content="Hi" />').twitterCard,
+    ).toBeUndefined();
     expect(
       parseHtmlMetaTags('<meta name="twitter:card" content="player" />').twitterCard,
     ).toBe("summary_large_image");
     expect(
       parseHtmlMetaTags('<meta name="twitter:card" content="summary" />').twitterCard,
     ).toBe("summary");
+    expect(
+      parseHtmlMetaTags(
+        '<meta name="twitter:card" content="summary_large_image" />',
+      ).twitterCard,
+    ).toBe("summary_large_image");
+  });
+
+  it("returns undefined twitterCard when twitter:card is absent from pasted HTML", () => {
+    expect(parseHtmlMetaTags('<meta property="og:title" content="Hi" />').twitterCard).toBeUndefined();
+    expect(parseHtmlMetaTags("").twitterCard).toBeUndefined();
+    expect(parseHtmlMetaTags("<p>no meta here</p>").twitterCard).toBeUndefined();
+  });
+
+  it("parses a literal > inside a double-quoted attribute value", () => {
+    const parsed = parseHtmlMetaTags(
+      '<meta property="og:title" content="A > B testing" />' +
+        '<meta property="og:description" content="After the quote." />',
+    );
+    expect(parsed.title).toBe("A > B testing");
+    expect(parsed.description).toBe("After the quote.");
+  });
+
+  it("parses a literal > inside a single-quoted attribute value", () => {
+    const parsed = parseHtmlMetaTags(
+      "<meta property='og:title' content='A > B testing' />" +
+        "<meta property='og:description' content='After the quote.' />",
+    );
+    expect(parsed.title).toBe("A > B testing");
+    expect(parsed.description).toBe("After the quote.");
+  });
+
+  it("parses a <title> tag whose quoted attribute contains a literal >", () => {
+    const parsed = parseHtmlMetaTags(
+      '<title data-note="a > b">Quoted Title</title>',
+    );
+    expect(parsed.title).toBe("Quoted Title");
   });
 
   it("returns empty fields for empty or tag-free input", () => {
@@ -121,7 +157,7 @@ describe("parseHtmlMetaTags", () => {
       url: "",
       siteName: "",
       image: "",
-      twitterCard: "summary_large_image",
+      twitterCard: undefined,
     });
     expect(parseHtmlMetaTags("<p>no meta here</p>").title).toBe("");
   });
@@ -221,6 +257,11 @@ describe("extractDomain", () => {
     expect(extractDomain("example.com/blog")).toBe("example.com");
     expect(extractDomain("//www.example.com/x")).toBe("example.com");
     expect(extractDomain("www.example.com")).toBe("example.com");
+  });
+
+  it("handles scheme-less host:port inputs without treating the host as a protocol", () => {
+    expect(extractDomain("localhost:3000/post")).toBe("localhost");
+    expect(extractDomain("example.com:8080/blog")).toBe("example.com");
   });
 
   it("returns an empty string when no domain can be found", () => {

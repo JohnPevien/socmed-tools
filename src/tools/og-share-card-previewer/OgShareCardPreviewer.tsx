@@ -481,10 +481,8 @@ export default function OgShareCardPreviewer() {
   const ogRecommended = platformSpecs.og.image;
 
   useEffect(() => {
-    if (normalizeHexColor(accentDraft) !== state.discordAccent) {
-      setAccentDraft(state.discordAccent);
-    }
-  }, [state.discordAccent, accentDraft]);
+    setAccentDraft(state.discordAccent);
+  }, [state.discordAccent]);
 
   useEffect(() => {
     if (!effectiveImageSrc) return;
@@ -594,8 +592,12 @@ export default function OgShareCardPreviewer() {
 
   const handleImportPaste = () => {
     const parsed = parseHtmlMetaTags(pasteText);
-    const patch: Partial<OgToolState> = { twitterCard: parsed.twitterCard };
+    const patch: Partial<OgToolState> = {};
     let applied = 0;
+    if (parsed.twitterCard) {
+      patch.twitterCard = parsed.twitterCard;
+      applied += 1;
+    }
     if (parsed.title) {
       patch.title = parsed.title;
       applied += 1;
@@ -614,10 +616,12 @@ export default function OgShareCardPreviewer() {
     }
     if (parsed.image) {
       applied += 1;
-      if (parsed.image.startsWith("data:")) {
+      if (parsed.image.toLowerCase().startsWith("data:")) {
         patch.imageDataUrl = parsed.image;
+        patch.imageUrl = "";
       } else {
         patch.imageUrl = parsed.image;
+        patch.imageDataUrl = "";
       }
     }
     setState((prev) => ({ ...prev, ...patch }));
