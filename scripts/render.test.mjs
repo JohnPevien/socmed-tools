@@ -20,12 +20,12 @@ const render = (t, body) => {
 test("exports each slide at its exact size and drops old slides", (t) => {
   const { status, stderr, dir, run } = render(t, `<div class="slide">One</div><div class="slide">Two</div>`);
   assert.equal(status, 0, stderr);
-  assert.deepEqual(readdirSync(path.join(dir, "out")), ["01.png", "02.png", "preview.jpg"]);
+  assert.deepEqual(readdirSync(path.join(dir, "out")).sort(), ["01.png", "02.png", "preview.jpg"]);
   const png = readFileSync(path.join(dir, "out", "02.png"));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1350]);
 
   run(`<div class="slide">One</div>`);
-  assert.deepEqual(readdirSync(path.join(dir, "out")), ["01.png", "preview.jpg"]);
+  assert.deepEqual(readdirSync(path.join(dir, "out")).sort(), ["01.png", "preview.jpg"]);
 });
 
 test("reports cut-off text, missing images and mixed sizes", (t) => {
