@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
   Check,
   Heart,
@@ -30,6 +30,7 @@ import {
   evaluatePodcastCoverSpecs,
   formatFileSize,
   getPreviewSizeScaleLabels,
+  isAcceptedPodcastFormat,
 } from "./helpers";
 
 type ViewMode = "all" | "spotify" | "apple";
@@ -82,8 +83,6 @@ const CATEGORIES = [
   "Music",
   "Sports",
 ];
-
-const ACCEPTED_FORMATS = ["image/png", "image/jpeg", "image/webp"];
 
 interface MockProps {
   image: string;
@@ -257,8 +256,8 @@ function SpotifyMock(props: MockProps) {
         {[
           { title: episodeTitle, sub: `${showTitle} · ${episodeDuration}` },
           { title: showTitle, sub: `${category} · ${hostName}` },
-        ].map((row) => (
-          <div key={row.title} className="flex items-center gap-3">
+        ].map((row, index) => (
+          <div key={`row-${index}`} className="flex items-center gap-3">
             <CoverArt src={image} title={showTitle} size={64} stressMode={stressMode} showOverlays={showOverlays} explicit={explicit} roundedClassName="rounded-md" />
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 truncate text-sm font-medium">
@@ -310,8 +309,8 @@ function AppleMock(props: MockProps & { theme: ThemeMode }) {
             { title: showTitle, sub: category },
             { title: episodeTitle, sub: episodeDuration },
             { title: hostName, sub: "New episodes" },
-          ].map((cell) => (
-            <div key={cell.title} className="min-w-0">
+          ].map((cell, index) => (
+            <div key={`cell-${index}`} className="min-w-0">
               <CoverArt src={image} title={showTitle} size={92} stressMode={stressMode} showOverlays={showOverlays} explicit={explicit} roundedClassName="rounded-lg" />
               <p className="mt-1 truncate text-[11px] font-medium leading-tight">{cell.title}</p>
               <p className={cn("truncate text-[10px] leading-tight", dark ? "text-neutral-400" : "text-neutral-500")}>{cell.sub}</p>
@@ -324,8 +323,8 @@ function AppleMock(props: MockProps & { theme: ThemeMode }) {
           {[
             { title: episodeTitle, sub: `${episodeDuration} left · ${showTitle}` },
             { title: showTitle, sub: `${category} · ${hostName}` },
-          ].map((row) => (
-            <div key={row.title} className="flex items-center gap-3">
+          ].map((row, index) => (
+            <div key={`row-${index}`} className="flex items-center gap-3">
               <CoverArt src={image} title={showTitle} size={64} stressMode={stressMode} showOverlays={showOverlays} explicit={explicit} roundedClassName="rounded-md" />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 truncate text-sm font-medium">
@@ -411,20 +410,34 @@ export default function PodcastCoverPreviewer() {
   );
   const { profile } = useBrandProfile();
   const previewRef = useRef<HTMLDivElement>(null);
+  const brandApplyGenerationRef = useRef(0);
+  const mountedRef = useRef(true);
 
-  const hasImage = state.image.length > 0;
-  const evaluation = hasImage
-    ? evaluatePodcastCoverSpecs(state.imageWidth, state.imageHeight, state.imageFileSizeBytes)
-    : null;
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      brandApplyGenerationRef.current += 1;
+    };
+  }, []);
+
+  const imageData = typeof state.image === "string" ? state.image : "";
+  const imageName = typeof state.imageName === "string" ? state.imageName : "";
+  const imageWidth = typeof state.imageWidth === "number" ? state.imageWidth : 0;
+  const imageHeight = typeof state.imageHeight === "number" ? state.imageHeight : 0;
+  const imageFileSizeBytes =
+    typeof state.imageFileSizeBytes === "number" ? state.imageFileSizeBytes : 0;
+  const hasImage = imageData.length > 0;
   const mimeType = hasImage
-    ? state.image.slice(5, Math.max(5, state.image.indexOf(";")))
+    ? (imageData.match(/^data:([^;,]*)/i)?.[1] ?? "")
     : "";
-  const formatOk =
-    ACCEPTED_FORMATS.includes(mimeType) ||
-    ACCEPTED_FORMATS.includes(`image/${state.imageName.split(".").pop()?.toLowerCase() ?? ""}`) ||
-    (state.imageName.toLowerCase().endsWith(".jpg") && mimeType === "image/jpeg");
+  const formatOk = isAcceptedPodcastFormat(mimeType, imageName);
+  const evaluation = hasImage
+    ? evaluatePodcastCoverSpecs(imageWidth, imageHeight, imageFileSizeBytes, formatOk)
+    : null;
 
   const handleImageChange = (dataUrl: string | null, meta?: ImageDropzoneMeta) => {
+    brandApplyGenerationRef.current += 1;
     setState((prev) => ({
       ...prev,
       image: dataUrl ?? "",
@@ -435,13 +448,23 @@ export default function PodcastCoverPreviewer() {
     }));
   };
 
+  const handleReset = () => {
+    brandApplyGenerationRef.current += 1;
+    reset();
+  };
+
   const handleApplyBrand = () => {
+    brandApplyGenerationRef.current += 1;
+    const generation = brandApplyGenerationRef.current;
     const patch: Partial<PodcastCoverState> = {};
     if (profile.displayName) patch.showTitle = profile.displayName;
     if (profile.avatarDataUrl) {
       const avatar = profile.avatarDataUrl;
       const img = new Image();
       img.onload = () => {
+        if (!mountedRef.current || brandApplyGenerationRef.current !== generation) {
+          return;
+        }
         setState((prev) => ({
           ...prev,
           ...patch,
@@ -453,6 +476,9 @@ export default function PodcastCoverPreviewer() {
         }));
       };
       img.onerror = () => {
+        if (!mountedRef.current || brandApplyGenerationRef.current !== generation) {
+          return;
+        }
         if (Object.keys(patch).length > 0) {
           setState((prev) => ({ ...prev, ...patch }));
         }
@@ -466,7 +492,7 @@ export default function PodcastCoverPreviewer() {
   };
 
   const mockProps: MockProps = {
-    image: state.image,
+    image: imageData,
     showTitle: state.showTitle,
     hostName: state.hostName,
     episodeTitle: state.episodeTitle,
@@ -482,7 +508,7 @@ export default function PodcastCoverPreviewer() {
         {
           label: "Square 1:1",
           ok: evaluation.checks.square,
-          detail: `${state.imageWidth} × ${state.imageHeight}px`,
+          detail: `${imageWidth} × ${imageHeight}px`,
         },
         {
           label: "Minimum 1400×1400",
@@ -497,12 +523,12 @@ export default function PodcastCoverPreviewer() {
         {
           label: "File size ≤ 10 MB",
           ok: evaluation.checks.fileSize,
-          detail: formatFileSize(state.imageFileSizeBytes),
+          detail: formatFileSize(imageFileSizeBytes),
         },
         {
           label: "Format PNG / JPG / WebP",
-          ok: formatOk,
-          detail: state.imageName || mimeType || "Unknown format",
+          ok: evaluation.checks.format,
+          detail: imageName || mimeType || "Unknown format",
         },
       ]
     : [];
@@ -512,7 +538,7 @@ export default function PodcastCoverPreviewer() {
       <section className="space-y-2">
         <h2 className="text-sm font-semibold">Cover art</h2>
         <ImageDropzone
-          value={state.image || null}
+          value={imageData || null}
           onChange={handleImageChange}
           accept="image/png,image/jpeg,image/webp"
           label="Upload cover art"
@@ -731,7 +757,7 @@ export default function PodcastCoverPreviewer() {
       previewRef={previewRef}
       exportFilename="podcast-cover-preview.png"
       onShare={buildShareLink}
-      onReset={reset}
+      onReset={handleReset}
       onApplyBrand={handleApplyBrand}
       toolbarExtra={toolbarExtra}
     />

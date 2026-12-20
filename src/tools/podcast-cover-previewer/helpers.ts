@@ -11,6 +11,77 @@ export interface PodcastCoverChecks {
   minResolution: boolean;
   idealResolution: boolean;
   fileSize: boolean;
+  format: boolean;
+}
+
+/** MIME types accepted by Apple Podcasts and Spotify for cover art. */
+export const PODCAST_COVER_ACCEPTED_MIME_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+] as const;
+
+/** File extensions accepted as a fallback when the MIME type is missing. */
+export const PODCAST_COVER_ACCEPTED_EXTENSIONS = [
+  "png",
+  "jpg",
+  "jpeg",
+  "webp",
+] as const;
+
+const ACCEPTED_MIME_SET = new Set<string>([
+  ...PODCAST_COVER_ACCEPTED_MIME_TYPES,
+  "image/jpg",
+]);
+
+const ACCEPTED_EXTENSION_SET = new Set<string>(
+  PODCAST_COVER_ACCEPTED_EXTENSIONS,
+);
+
+function normalizeMimeType(mimeType: unknown): string {
+  if (typeof mimeType !== "string") return "";
+  return mimeType.split(";")[0].trim().toLowerCase();
+}
+
+function normalizeExtension(fileName: unknown): string {
+  if (typeof fileName !== "string") return "";
+  const trimmed = fileName.trim().toLowerCase();
+  const dotIndex = trimmed.lastIndexOf(".");
+  if (dotIndex < 0 || dotIndex === trimmed.length - 1) return "";
+  return trimmed.slice(dotIndex + 1);
+}
+
+/**
+ * Whether a cover file's format is publishable: PNG, JPG/JPEG, or WebP.
+ * The MIME type is checked first; the filename extension (`.png`, `.jpg`,
+ * `.jpeg`, `.webp`) is the fallback when the MIME type is missing or
+ * unrecognised. GIF, SVG, and every other format are rejected.
+ */
+export function isAcceptedPodcastFormat(
+  mimeType: string | null | undefined,
+  fileName?: string | null,
+): boolean {
+  if (ACCEPTED_MIME_SET.has(normalizeMimeType(mimeType))) return true;
+  return ACCEPTED_EXTENSION_SET.has(normalizeExtension(fileName));
+}
+
+/** Optional format input for {@link evaluatePodcastCoverSpecs}. */
+export type PodcastCoverFormatOption =
+  | boolean
+  | {
+      formatOk?: boolean;
+      mimeType?: string | null;
+      fileName?: string | null;
+    };
+
+function resolveFormatOk(formatOption?: PodcastCoverFormatOption): boolean {
+  if (formatOption === undefined) return true;
+  if (typeof formatOption === "boolean") return formatOption;
+  if (typeof formatOption.formatOk === "boolean") return formatOption.formatOk;
+  if (formatOption.mimeType !== undefined || formatOption.fileName !== undefined) {
+    return isAcceptedPodcastFormat(formatOption.mimeType, formatOption.fileName);
+  }
+  return true;
 }
 
 export interface PodcastCoverEvaluation {
@@ -36,19 +107,36 @@ const PREVIEW_SIZE_LABELS: Record<number, { label: string; context: string }> = 
 /**
  * Check a podcast cover against the Apple Podcasts / Spotify rules:
  * exact 1:1 squareness, a 1400×1400 minimum, the recommended 3000×3000
- * ideal size, and a 10 MB maximum file size.
+ * ideal size, a 10 MB maximum file size, and a PNG/JPG/WebP format.
+ *
+ * The optional `formatOption` folds format validity into the verdict:
+ * an unsupported format always yields `"invalid"` with an explicit
+ * format issue, even when every dimensional check passes. Omitting it
+ * preserves the format-agnostic dimensional verdict.
  */
 export function evaluatePodcastCoverSpecs(
   width: number,
   height: number,
   fileSizeBytes: number,
+  formatOption?: PodcastCoverFormatOption,
 ): PodcastCoverEvaluation {
-  const square = width > 0 && width === height;
+  const formatOk = resolveFormatOk(formatOption);
+  const square =
+    Number.isFinite(width) && Number.isFinite(height) && width > 0 && width === height;
   const minResolution =
-    width >= PODCAST_COVER_MIN_PX && height >= PODCAST_COVER_MIN_PX;
+    Number.isFinite(width) &&
+    Number.isFinite(height) &&
+    width >= PODCAST_COVER_MIN_PX &&
+    height >= PODCAST_COVER_MIN_PX;
   const idealResolution =
-    width >= PODCAST_COVER_IDEAL_PX && height >= PODCAST_COVER_IDEAL_PX;
-  const fileSize = fileSizeBytes >= 0 && fileSizeBytes <= PODCAST_COVER_MAX_FILE_BYTES;
+    Number.isFinite(width) &&
+    Number.isFinite(height) &&
+    width >= PODCAST_COVER_IDEAL_PX &&
+    height >= PODCAST_COVER_IDEAL_PX;
+  const finiteFileSize =
+    Number.isFinite(fileSizeBytes) && fileSizeBytes >= 0;
+  const fileSize =
+    finiteFileSize && fileSizeBytes <= PODCAST_COVER_MAX_FILE_BYTES;
 
   const issues: string[] = [];
   if (!square) {
@@ -60,11 +148,20 @@ export function evaluatePodcastCoverSpecs(
     );
   }
   if (!fileSize) {
-    issues.push("File exceeds the 10 MB maximum for podcast cover art.");
+    issues.push(
+      finiteFileSize
+        ? "File exceeds the 10 MB maximum for podcast cover art."
+        : "File size must be a finite, non-negative number of bytes.",
+    );
+  }
+  if (!formatOk) {
+    issues.push(
+      "Cover format must be PNG, JPG, or WebP — GIF, SVG, and other formats are rejected by Apple Podcasts and Spotify.",
+    );
   }
 
   let status: PodcastCoverStatus;
-  if (!square || !minResolution || !fileSize) {
+  if (!square || !minResolution || !fileSize || !formatOk) {
     status = "invalid";
   } else if (idealResolution) {
     status = "ideal";
@@ -78,8 +175,36 @@ export function evaluatePodcastCoverSpecs(
   return {
     status,
     issues,
-    checks: { square, minResolution, idealResolution, fileSize },
+    checks: { square, minResolution, idealResolution, fileSize, format: formatOk },
   };
+}
+
+/**
+ * Effective publishing audit for a dropped/uploaded cover: evaluates the
+ * dimensional and file-size rules together with the file's format, so an
+ * unsupported format (for example a GIF at 3000×3000) is always `"invalid"`.
+ * Pass either a precomputed `formatOk` boolean or the file's MIME type and
+ * filename, which are checked with {@link isAcceptedPodcastFormat}.
+ */
+export function computeEffectiveAudit(
+  width: number,
+  height: number,
+  fileSizeBytes: number,
+  mimeType?: string | boolean | null,
+  fileName?: string | null,
+): PodcastCoverEvaluation {
+  if (typeof mimeType === "boolean") {
+    return evaluatePodcastCoverSpecs(width, height, fileSizeBytes, mimeType);
+  }
+  if (mimeType === undefined && fileName === undefined) {
+    return evaluatePodcastCoverSpecs(width, height, fileSizeBytes);
+  }
+  return evaluatePodcastCoverSpecs(
+    width,
+    height,
+    fileSizeBytes,
+    isAcceptedPodcastFormat(mimeType, fileName),
+  );
 }
 
 /** Labels for every size in the legibility ladder, in ladder order. */
