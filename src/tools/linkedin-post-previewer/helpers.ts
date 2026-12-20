@@ -139,3 +139,33 @@ export function formatLinkedInCount(count: number): string {
   if (!Number.isFinite(count) || count < 0) return "0";
   return String(Math.floor(count)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
+
+/** Maximum number of document carousel slides. */
+export const MAX_SLIDES = 20;
+
+/** Minimum committed slide count from the Pages field. */
+export const MIN_SLIDES = 1;
+
+/** Clamp a slide count to the inclusive range 1..MAX_SLIDES. */
+export function clampSlideCount(count: number): number {
+  if (!Number.isFinite(count)) return MIN_SLIDES;
+  return Math.min(MAX_SLIDES, Math.max(MIN_SLIDES, Math.floor(count)));
+}
+
+/**
+ * Parse the Pages number field. Empty or non-numeric input returns `null`
+ * (ignored — clearing the field to retype must never delete slides);
+ * valid numbers are floored and clamped to 1..MAX_SLIDES.
+ */
+export function parseSlideCountInput(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed === "") return null;
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed)) return null;
+  return clampSlideCount(parsed);
+}
+
+/** Append slides, clamped so the result never exceeds MAX_SLIDES entries. */
+export function appendSlides<T>(existing: readonly T[], additions: readonly T[]): T[] {
+  return [...existing, ...additions].slice(0, MAX_SLIDES);
+}

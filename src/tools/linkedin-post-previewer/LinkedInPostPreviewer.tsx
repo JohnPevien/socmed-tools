@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import {
   BadgeCheck,
   ChevronDown,
@@ -44,8 +44,12 @@ import { useToolState } from "@/lib/use-tool-state";
 import { cn } from "@/lib/utils";
 import {
   LINKEDIN_MAX_CHARS,
+  MAX_SLIDES,
+  appendSlides,
+  clampSlideCount,
   computeLinkedInFold,
   formatLinkedInCount,
+  parseSlideCountInput,
   tokenizeLinkedInText,
   truncateHeadline,
   type LinkedInToken,
@@ -301,6 +305,7 @@ export default function LinkedInPostPreviewer() {
   const slideUploadRef = useRef<HTMLInputElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
+  const [pagesInput, setPagesInput] = useState(() => String(DEFAULT_STATE.slides.length));
 
   const hasAttachment = state.attachmentType !== "none";
   const fold = useMemo(
@@ -322,14 +327,37 @@ export default function LinkedInPostPreviewer() {
     slides.length > 0 ? Math.min(slideIndex, slides.length - 1) : 0;
   const currentSlide = slides[safeSlideIndex] as CarouselSlide | undefined;
 
+  // Keep the Pages text in sync when the slide count changes externally
+  // (add/remove/upload/reset). While the field is cleared mid-edit the
+  // count does not change, so this does not fight the user's typing.
+  useEffect(() => {
+    setPagesInput(String(slides.length));
+  }, [slides.length]);
+
   const handleApplyBrand = () => {
+    const hasBrandFields = Boolean(
+      profile.displayName ||
+        profile.handle ||
+        profile.headline ||
+        profile.bio ||
+        profile.website ||
+        profile.location ||
+        profile.avatarDataUrl,
+    );
     setState((prev) => ({
       ...prev,
       authorName: profile.displayName || prev.authorName,
       headline: profile.headline || prev.headline,
       avatarDataUrl: profile.avatarDataUrl || prev.avatarDataUrl,
-      verified: profile.verified,
+      verified: hasBrandFields ? profile.verified : prev.verified,
     }));
+  };
+
+  const handleReset = () => {
+    reset();
+    setSlideIndex(0);
+    setExpanded(false);
+    setPagesInput(String(DEFAULT_STATE.slides.length));
   };
 
   const updateSlide = (id: string, patch: Partial<CarouselSlide>) => {
@@ -340,15 +368,28 @@ export default function LinkedInPostPreviewer() {
   };
 
   const setSlideCount = (target: number) => {
-    const clamped = Math.min(20, Math.max(0, Math.floor(target) || 0));
+    const clamped = clampSlideCount(target);
     if (clamped > slides.length) {
       const additions = Array.from({ length: clamped - slides.length }, (_, offset) =>
         makeTextSlide(slides.length + offset),
       );
-      updateField("slides", [...slides, ...additions]);
+      updateField("slides", appendSlides(slides, additions));
     } else if (clamped < slides.length) {
       updateField("slides", slides.slice(0, clamped));
       setSlideIndex((prev) => Math.min(prev, Math.max(0, clamped - 1)));
+    }
+  };
+
+  const handlePagesChange = (raw: string) => {
+    setPagesInput(raw);
+    const parsed = parseSlideCountInput(raw);
+    if (parsed === null) return;
+    setSlideCount(parsed);
+  };
+
+  const handlePagesBlur = () => {
+    if (parseSlideCountInput(pagesInput) === null) {
+      setPagesInput(String(slides.length));
     }
   };
 
@@ -393,7 +434,10 @@ export default function LinkedInPostPreviewer() {
         imageDataUrl: entry.dataUrl,
       }));
     if (imageSlides.length > 0) {
-      updateField("slides", [...state.slides, ...imageSlides]);
+      setState((prev) => ({
+        ...prev,
+        slides: appendSlides(prev.slides, imageSlides),
+      }));
     }
   };
 
@@ -669,10 +713,11 @@ export default function LinkedInPostPreviewer() {
               <Input
                 id="li-doc-pages"
                 type="number"
-                min={0}
-                max={20}
-                value={slides.length}
-                onChange={(event) => setSlideCount(parseCountInput(event.target.value))}
+                min={1}
+                max={MAX_SLIDES}
+                value={pagesInput}
+                onChange={(event) => handlePagesChange(event.target.value)}
+                onBlur={handlePagesBlur}
               />
             </div>
             <div>
@@ -694,7 +739,10 @@ export default function LinkedInPostPreviewer() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => updateField("slides", [...slides, makeTextSlide(slides.length)])}
+              disabled={slides.length >= MAX_SLIDES}
+              onClick={() =>
+                updateField("slides", appendSlides(slides, [makeTextSlide(slides.length)]))
+              }
             >
               <Plus aria-hidden="true" />
               Add text slide
@@ -703,6 +751,7 @@ export default function LinkedInPostPreviewer() {
               type="button"
               variant="outline"
               size="sm"
+              disabled={slides.length >= MAX_SLIDES}
               onClick={() => slideUploadRef.current?.click()}
             >
               <Upload aria-hidden="true" />
@@ -949,7 +998,7 @@ export default function LinkedInPostPreviewer() {
           type="button"
           aria-label="Previous slide"
           disabled={safeSlideIndex === 0}
-          onClick={() => setSlideIndex((prev) => Math.max(0, prev - 1))}
+          onClick={() => setSlideIndex(Math.max(0, safeSlideIndex - 1))}
           className="absolute left-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white transition hover:bg-black/75 disabled:pointer-events-none disabled:opacity-0"
         >
           <ChevronLeft aria-hidden="true" className="size-5" />
@@ -959,7 +1008,7 @@ export default function LinkedInPostPreviewer() {
           aria-label="Next slide"
           disabled={safeSlideIndex >= slides.length - 1}
           onClick={() =>
-            setSlideIndex((prev) => Math.min(Math.max(0, slides.length - 1), prev + 1))
+            setSlideIndex(Math.min(Math.max(0, slides.length - 1), safeSlideIndex + 1))
           }
           className="absolute right-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white transition hover:bg-black/75 disabled:pointer-events-none disabled:opacity-0"
         >
@@ -1236,7 +1285,7 @@ export default function LinkedInPostPreviewer() {
       previewRef={previewRef}
       exportFilename="linkedin-post-preview.png"
       onShare={buildShareLink}
-      onReset={reset}
+      onReset={handleReset}
       onApplyBrand={handleApplyBrand}
       toolbarExtra={toolbarExtra}
     />

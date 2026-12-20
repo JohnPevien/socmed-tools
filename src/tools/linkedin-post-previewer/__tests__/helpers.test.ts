@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_SLIDES,
+  appendSlides,
+  clampSlideCount,
   computeLinkedInFold,
   formatLinkedInCount,
   linkedInCharFoldAt,
   linkedInLineLimit,
+  parseSlideCountInput,
   tokenizeLinkedInText,
   truncateHeadline,
 } from "../helpers";
@@ -256,5 +260,84 @@ describe("formatLinkedInCount", () => {
   it("clamps negative and non-finite counts to zero", () => {
     expect(formatLinkedInCount(-5)).toBe("0");
     expect(formatLinkedInCount(Number.NaN)).toBe("0");
+  });
+});
+
+describe("parseSlideCountInput", () => {
+  it("ignores empty input so clearing the Pages field never deletes slides", () => {
+    expect(parseSlideCountInput("")).toBeNull();
+    expect(parseSlideCountInput("   ")).toBeNull();
+  });
+
+  it("ignores non-numeric input", () => {
+    expect(parseSlideCountInput("abc")).toBeNull();
+    expect(parseSlideCountInput("-")).toBeNull();
+  });
+
+  it("parses valid counts and clamps them to 1..20", () => {
+    expect(MAX_SLIDES).toBe(20);
+    expect(parseSlideCountInput("1")).toBe(1);
+    expect(parseSlideCountInput("4")).toBe(4);
+    expect(parseSlideCountInput("20")).toBe(20);
+    expect(parseSlideCountInput("0")).toBe(1);
+    expect(parseSlideCountInput("-5")).toBe(1);
+    expect(parseSlideCountInput("21")).toBe(20);
+    expect(parseSlideCountInput("25")).toBe(20);
+    expect(parseSlideCountInput("999")).toBe(20);
+  });
+
+  it("floors fractional counts before clamping", () => {
+    expect(parseSlideCountInput("3.9")).toBe(3);
+    expect(parseSlideCountInput("20.9")).toBe(20);
+  });
+});
+
+describe("clampSlideCount", () => {
+  it("clamps to the inclusive range 1..20", () => {
+    expect(clampSlideCount(0)).toBe(1);
+    expect(clampSlideCount(-3)).toBe(1);
+    expect(clampSlideCount(1)).toBe(1);
+    expect(clampSlideCount(7)).toBe(7);
+    expect(clampSlideCount(20)).toBe(20);
+    expect(clampSlideCount(21)).toBe(20);
+    expect(clampSlideCount(100)).toBe(20);
+  });
+
+  it("floors fractional values and maps non-finite values to 1", () => {
+    expect(clampSlideCount(2.7)).toBe(2);
+    expect(clampSlideCount(Number.NaN)).toBe(1);
+    expect(clampSlideCount(Number.POSITIVE_INFINITY)).toBe(1);
+  });
+});
+
+describe("appendSlides", () => {
+  it("appends additions when under the cap", () => {
+    expect(appendSlides([1, 2], [3, 4])).toEqual([1, 2, 3, 4]);
+    expect(appendSlides<number>([], [1])).toEqual([1]);
+    expect(appendSlides([1, 2], [])).toEqual([1, 2]);
+  });
+
+  it("clamps appends at MAX_SLIDES (20)", () => {
+    const existing = Array.from({ length: 18 }, (_, index) => index + 1);
+    const additions = Array.from({ length: 5 }, (_, index) => 100 + index);
+    const result = appendSlides(existing, additions);
+    expect(result).toHaveLength(20);
+    expect(result).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 100, 101,
+    ]);
+  });
+
+  it("never grows past the cap when already at it", () => {
+    const atCap = Array.from({ length: 20 }, (_, index) => index + 1);
+    expect(appendSlides(atCap, [21, 22])).toEqual(atCap);
+    expect(appendSlides(atCap, [21])).toHaveLength(20);
+  });
+
+  it("does not mutate its inputs", () => {
+    const existing = [1, 2];
+    const additions = [3];
+    appendSlides(existing, additions);
+    expect(existing).toEqual([1, 2]);
+    expect(additions).toEqual([3]);
   });
 });
