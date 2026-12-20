@@ -19,6 +19,7 @@ import { useBrandProfile } from "@/lib/brand-context";
 import { useToolState } from "@/lib/use-tool-state";
 import { cn } from "@/lib/utils";
 import {
+  buildBannerTransformStyle,
   countXBioChars,
   evaluateXBannerResolution,
   getXAvatarOverlapMetrics,
@@ -229,14 +230,18 @@ function FramingSlider({
   display,
   onChange,
 }: FramingSliderProps) {
+  const sliderId = `x-banner-${label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")}`;
   return (
     <div>
       <div className="mb-1 flex items-center justify-between">
-        <Label htmlFor={`x-banner-${label}`}>{label}</Label>
+        <Label htmlFor={sliderId}>{label}</Label>
         <span className="text-xs tabular-nums text-muted-foreground">{display}</span>
       </div>
       <input
-        id={`x-banner-${label}`}
+        id={sliderId}
         type="range"
         min={min}
         max={max}
@@ -279,7 +284,7 @@ function SafeZoneOverlay({
   const bandHeightPx = isMobile ? 34 : 22;
   const safeLeftPct = metrics.leftPct + metrics.avatarWidthPct + 5;
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30">
       {/* Top-edge status/nav exclusion band */}
       <div
         className="absolute inset-x-0 top-0"
@@ -341,7 +346,12 @@ interface XProfileCardProps {
 }
 
 function XProfileCard({ viewport, state, activeTab, onTabChange }: XProfileCardProps) {
-  const theme = THEME_TOKENS[state.theme];
+  const theme = THEME_TOKENS[state.theme] ?? THEME_TOKENS.light;
+  const bannerStyle = buildBannerTransformStyle(
+    state.bannerFocalX,
+    state.bannerFocalY,
+    state.bannerZoom,
+  );
   const metrics = getXAvatarOverlapMetrics(viewport);
   const isMobile = viewport === "mobile";
   const displayName = state.displayName.trim() || "Your Name";
@@ -373,8 +383,9 @@ function XProfileCard({ viewport, state, activeTab, onTabChange }: XProfileCardP
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
             style={{
-              objectPosition: `${state.bannerFocalX}% ${state.bannerFocalY}%`,
-              transform: `scale(${state.bannerZoom})`,
+              objectPosition: bannerStyle.objectPosition,
+              transform: bannerStyle.transform,
+              transformOrigin: bannerStyle.transformOrigin,
             }}
           />
         ) : (
@@ -383,8 +394,8 @@ function XProfileCard({ viewport, state, activeTab, onTabChange }: XProfileCardP
             style={{
               backgroundImage:
                 "linear-gradient(115deg, #0f1419 0%, #1d9bf0 55%, #794bc4 100%)",
-              transform: `scale(${state.bannerZoom})`,
-              transformOrigin: `${state.bannerFocalX}% ${state.bannerFocalY}%`,
+              transform: bannerStyle.transform,
+              transformOrigin: bannerStyle.transformOrigin,
             }}
           >
             <div className="text-right text-white">
@@ -585,7 +596,9 @@ export default function XProfileBannerPreviewer() {
   const [activeTab, setActiveTab] = useState<string>("Posts");
 
   const bannerResolution =
-    state.bannerWidth > 0 && state.bannerHeight > 0
+    Boolean(state.bannerDataUrl) &&
+    state.bannerWidth > 0 &&
+    state.bannerHeight > 0
       ? evaluateXBannerResolution(state.bannerWidth, state.bannerHeight)
       : null;
 
@@ -596,7 +609,9 @@ export default function XProfileBannerPreviewer() {
       handle: brand.handle.trim()
         ? brand.handle.replace(/^@+/, "")
         : prev.handle,
-      bio: brand.bio.trim() ? brand.bio.slice(0, X_BIO_MAX_LENGTH) : prev.bio,
+      bio: brand.bio.trim()
+        ? [...brand.bio].slice(0, X_BIO_MAX_LENGTH).join("")
+        : prev.bio,
       location: brand.location.trim() ? brand.location : prev.location,
       website: brand.website.trim() ? brand.website : prev.website,
       avatarDataUrl: brand.avatarDataUrl ? brand.avatarDataUrl : prev.avatarDataUrl,

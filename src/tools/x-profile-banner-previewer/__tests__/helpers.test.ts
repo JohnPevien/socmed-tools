@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildBannerTransformStyle,
   countXBioChars,
   evaluateXBannerResolution,
   getXAvatarOverlapMetrics,
@@ -153,5 +154,39 @@ describe("countXBioChars", () => {
 
   it("counts newlines and spaces as characters", () => {
     expect(countXBioChars("line one\nline two")).toBe(17);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* buildBannerTransformStyle                                           */
+/* ------------------------------------------------------------------ */
+
+describe("buildBannerTransformStyle", () => {
+  it("anchors the zoom at the center focal point by default", () => {
+    const style = buildBannerTransformStyle(50, 50, 1);
+    expect(style.transform).toBe("scale(1)");
+    expect(style.transformOrigin).toBe("50% 50%");
+    expect(style.objectPosition).toBe("50% 50%");
+  });
+
+  it("applies transformOrigin so focal sliders pan a zoomed exact-fit banner", () => {
+    const style = buildBannerTransformStyle(25, 75, 1.25);
+    expect(style.transform).toBe("scale(1.25)");
+    expect(style.transformOrigin).toBe("25% 75%");
+    expect(style.objectPosition).toBe("25% 75%");
+  });
+
+  it("handles focal corners at maximum zoom", () => {
+    const style = buildBannerTransformStyle(0, 100, 1.6);
+    expect(style.transform).toBe("scale(1.6)");
+    expect(style.transformOrigin).toBe("0% 100%");
+    expect(style.objectPosition).toBe("0% 100%");
+  });
+
+  it("handles the opposite corner at minimum zoom", () => {
+    const style = buildBannerTransformStyle(100, 0, 1);
+    expect(style.transform).toBe("scale(1)");
+    expect(style.transformOrigin).toBe("100% 0%");
+    expect(style.objectPosition).toBe("100% 0%");
   });
 });

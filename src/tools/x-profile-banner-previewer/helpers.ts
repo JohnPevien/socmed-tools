@@ -166,3 +166,31 @@ export function countXBioChars(bio: string): number {
   if (!bio) return 0;
   return [...bio].length;
 }
+
+export interface XBannerTransformStyle {
+  transform: string;
+  transformOrigin: string;
+  objectPosition: string;
+}
+
+/**
+ * Banner framing style for a focal point and zoom.
+ *
+ * `objectPosition` alone is a no-op on an exact-fit 1500x500 banner,
+ * so the focal point is also applied as `transformOrigin` for the
+ * zoom `scale(...)`: zooming then stays anchored at the focal point
+ * and moving Focal X/Y visibly pans the zoomed banner. Keeping
+ * `objectPosition` synced covers mismatched-aspect banners, where
+ * `object-cover` cropping pans with the focal point too.
+ */
+export function buildBannerTransformStyle(
+  focalX: number,
+  focalY: number,
+  zoom: number,
+): XBannerTransformStyle {
+  return {
+    transform: `scale(${zoom})`,
+    transformOrigin: `${focalX}% ${focalY}%`,
+    objectPosition: `${focalX}% ${focalY}%`,
+  };
+}
