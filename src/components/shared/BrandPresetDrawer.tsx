@@ -27,14 +27,29 @@ export function BrandPresetDrawer() {
   } = useBrandProfile();
   const [draft, setDraft] = useState<BrandProfile>({ ...DEFAULT_BRAND_PROFILE });
   const wasOpenRef = useRef(false);
+  const avatarEditedRef = useRef(false);
 
   // Sync the draft from the saved profile each time the drawer opens.
   useEffect(() => {
     if (isBrandDrawerOpen && !wasOpenRef.current) {
+      avatarEditedRef.current = false;
       setDraft(profile);
     }
     wasOpenRef.current = isBrandDrawerOpen;
   }, [isBrandDrawerOpen, profile]);
+
+  // If the avatar finishes hydrating (from IndexedDB) while the drawer
+  // is open and the user hasn't modified the draft avatar yet, sync it
+  // so Save cannot overwrite the stored avatar with an empty one.
+  useEffect(() => {
+    if (!isBrandDrawerOpen || avatarEditedRef.current) return;
+    if (profile.avatarDataUrl === draft.avatarDataUrl) return;
+    setDraft((prev) =>
+      prev.avatarDataUrl === profile.avatarDataUrl
+        ? prev
+        : { ...prev, avatarDataUrl: profile.avatarDataUrl },
+    );
+  }, [isBrandDrawerOpen, profile.avatarDataUrl, draft.avatarDataUrl]);
 
   // Escape closes; background scroll is locked while open.
   useEffect(() => {
@@ -175,7 +190,10 @@ export function BrandPresetDrawer() {
               label="Add avatar image"
               hint="Square image recommended"
               value={draft.avatarDataUrl || null}
-              onChange={(dataUrl) => update({ avatarDataUrl: dataUrl ?? "" })}
+              onChange={(dataUrl) => {
+                avatarEditedRef.current = true;
+                update({ avatarDataUrl: dataUrl ?? "" });
+              }}
             />
           </div>
         </div>
@@ -186,7 +204,10 @@ export function BrandPresetDrawer() {
           <Button
             type="button"
             variant="ghost"
-            onClick={() => setDraft({ ...DEFAULT_BRAND_PROFILE })}
+            onClick={() => {
+              avatarEditedRef.current = true;
+              setDraft({ ...DEFAULT_BRAND_PROFILE });
+            }}
           >
             Reset fields
           </Button>

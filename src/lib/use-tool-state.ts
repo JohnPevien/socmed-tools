@@ -35,19 +35,27 @@ function stripLargeMediaForStorage(value: unknown): unknown {
   return value;
 }
 
-interface Hydration<T> {
+export interface Hydration<T> {
   merged: T;
   fromShare: boolean;
 }
 
-function hydrate<T extends Record<string, unknown>>(toolId: string, defaultState: T): Hydration<T> {
-  if (typeof window !== "undefined") {
-    const { encodedState } = parseToolHash(window.location.hash);
-    if (encodedState) {
-      const shared = decodeShareState<Record<string, unknown>>(encodedState);
-      if (shared && typeof shared === "object") {
-        return { merged: { ...defaultState, ...shared }, fromShare: true };
-      }
+/**
+ * Resolve state for `toolId` from a location hash: share state only
+ * applies when the hash's tool id matches `toolId`; otherwise fall
+ * through to the `socmed:draft:<toolId>` local draft, then defaults
+ * (share/draft values are shallow-merged onto the defaults).
+ */
+export function hydrateToolState<T extends Record<string, unknown>>(
+  toolId: string,
+  defaultState: T,
+  hash: string,
+): Hydration<T> {
+  const { toolId: hashToolId, encodedState } = parseToolHash(hash);
+  if (hashToolId === toolId && encodedState) {
+    const shared = decodeShareState<Record<string, unknown>>(encodedState);
+    if (shared && typeof shared === "object") {
+      return { merged: { ...defaultState, ...shared }, fromShare: true };
     }
   }
   const draft = loadLocalDraft<Record<string, unknown> | null>(
@@ -58,6 +66,11 @@ function hydrate<T extends Record<string, unknown>>(toolId: string, defaultState
     return { merged: { ...defaultState, ...draft }, fromShare: false };
   }
   return { merged: { ...defaultState }, fromShare: false };
+}
+
+function hydrate<T extends Record<string, unknown>>(toolId: string, defaultState: T): Hydration<T> {
+  const hash = typeof window !== "undefined" ? window.location.hash : "";
+  return hydrateToolState(toolId, defaultState, hash);
 }
 
 export interface UseToolStateReturn<T extends Record<string, unknown>> {
@@ -75,7 +88,8 @@ export interface UseToolStateReturn<T extends Record<string, unknown>> {
  * `socmed:draft:<toolId>` localStorage draft, else `defaultState`
  * (share/draft values are shallow-merged onto the defaults).
  * Updates are persisted back to the draft key, debounced ~300ms,
- * with large `data:` strings and `blob:` URLs omitted.
+ * with large `data:` strings and `blob:` URLs omitted. Share-hydrated
+ * state is not persisted until the user edits state or resets.
  */
 export function useToolState<T extends Record<string, unknown>>(
   toolId: string,
@@ -88,8 +102,10 @@ export function useToolState<T extends Record<string, unknown>>(
 
   const [initial] = useState<Hydration<T>>(() => hydrate(toolId, defaultState));
   const [state, setState] = useState<T>(initial.merged);
+  const dirtyRef = useRef(false);
 
   useEffect(() => {
+    if (initial.fromShare && !dirtyRef.current) return;
     const timer = window.setTimeout(() => {
       saveLocalDraft(
         `socmed:draft:${toolId}`,
@@ -97,13 +113,23 @@ export function useToolState<T extends Record<string, unknown>>(
       );
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state, toolId]);
+  }, [state, toolId, initial.fromShare]);
+
+  const wrappedSetState: Dispatch<SetStateAction<T>> = useCallback(
+    (action) => {
+      dirtyRef.current = true;
+      setState(action);
+    },
+    [],
+  );
 
   const updateField = useCallback(<K extends keyof T>(field: K, value: T[K]) => {
+    dirtyRef.current = true;
     setState((prev) => ({ ...prev, [field]: value }));
   }, []);
 
   const reset = useCallback(() => {
+    dirtyRef.current = true;
     clearLocalDraft(`socmed:draft:${toolId}`);
     setState({ ...defaultRef.current });
   }, [toolId]);
@@ -114,7 +140,7 @@ export function useToolState<T extends Record<string, unknown>>(
 
   return {
     state,
-    setState,
+    setState: wrappedSetState,
     updateField,
     reset,
     buildShareLink,

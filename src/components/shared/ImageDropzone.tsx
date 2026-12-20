@@ -57,6 +57,34 @@ export function ImageDropzone({
   const [dimensions, setDimensions] = useState<Dimensions | null>(null);
   const [lastWasVideo, setLastWasVideo] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const videoObjectUrlsRef = useRef<Set<string>>(new Set());
+
+  const revokeAllVideoObjectUrls = () => {
+    for (const url of videoObjectUrlsRef.current) {
+      URL.revokeObjectURL(url);
+    }
+    videoObjectUrlsRef.current.clear();
+  };
+
+  const revokePreviousVideoObjectUrls = (keepUrl?: string) => {
+    for (const url of [...videoObjectUrlsRef.current]) {
+      if (url !== keepUrl) {
+        URL.revokeObjectURL(url);
+        videoObjectUrlsRef.current.delete(url);
+      }
+    }
+  };
+
+  // Revoke any video object URLs this component created on unmount.
+  useEffect(() => {
+    const urls = videoObjectUrlsRef.current;
+    return () => {
+      for (const url of urls) {
+        URL.revokeObjectURL(url);
+      }
+      urls.clear();
+    };
+  }, []);
 
   const resolvedAccept =
     accept ?? (allowVideo ? "image/*,video/*" : "image/*");
@@ -110,10 +138,12 @@ export function ImageDropzone({
     }
     if (isVideo) {
       const url = URL.createObjectURL(file);
+      videoObjectUrlsRef.current.add(url);
       setLastWasVideo(true);
       const video = document.createElement("video");
       video.preload = "metadata";
       video.onloadedmetadata = () => {
+        revokePreviousVideoObjectUrls(url);
         setDimensions({
           width: video.videoWidth,
           height: video.videoHeight,
@@ -127,6 +157,7 @@ export function ImageDropzone({
         });
       };
       video.onerror = () => {
+        revokePreviousVideoObjectUrls(url);
         setLastWasVideo(true);
         onChange(url, { width: 0, height: 0, name: file.name, file });
       };
@@ -143,6 +174,7 @@ export function ImageDropzone({
       }
       const img = new Image();
       img.onload = () => {
+        revokePreviousVideoObjectUrls();
         setDimensions({ width: img.naturalWidth, height: img.naturalHeight, name: file.name });
         onChange(dataUrl, {
           width: img.naturalWidth,
@@ -152,6 +184,7 @@ export function ImageDropzone({
         });
       };
       img.onerror = () => {
+        revokePreviousVideoObjectUrls();
         onChange(dataUrl, { width: 0, height: 0, name: file.name, file });
       };
       img.src = dataUrl;
@@ -174,6 +207,7 @@ export function ImageDropzone({
   };
 
   const handleClear = () => {
+    revokeAllVideoObjectUrls();
     setDimensions(null);
     setLastWasVideo(false);
     setError(null);

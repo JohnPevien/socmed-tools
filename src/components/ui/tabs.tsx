@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useId,
   useRef,
   useState,
   type ButtonHTMLAttributes,
@@ -14,6 +15,7 @@ interface TabsContextValue {
   value: string;
   setValue: (value: string) => void;
   triggerRefs: Map<string, HTMLButtonElement | null>;
+  id: string;
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -41,6 +43,7 @@ function Tabs({
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const value = controlledValue ?? uncontrolledValue;
   const triggerRefs = useRef(new Map<string, HTMLButtonElement | null>());
+  const id = useId().replace(/:/g, "");
 
   const setValue = useCallback(
     (next: string) => {
@@ -51,7 +54,7 @@ function Tabs({
   );
 
   return (
-    <TabsContext.Provider value={{ value, setValue, triggerRefs: triggerRefs.current }}>
+    <TabsContext.Provider value={{ value, setValue, triggerRefs: triggerRefs.current, id }}>
       <div className={className} {...props}>
         {children}
       </div>
@@ -105,9 +108,9 @@ function TabsTrigger({ value, className, onClick, onKeyDown, ...props }: TabsTri
     <button
       type="button"
       role="tab"
-      id={`tab-${value}`}
+      id={`tab-${ctx.id}-${value}`}
       aria-selected={selected}
-      aria-controls={`tabpanel-${value}`}
+      aria-controls={`tabpanel-${ctx.id}-${value}`}
       tabIndex={selected ? 0 : -1}
       data-state={selected ? "active" : "inactive"}
       ref={(el) => {
@@ -137,8 +140,8 @@ function TabsContent({ value, className, ...props }: TabsContentProps) {
   return (
     <div
       role="tabpanel"
-      id={`tabpanel-${value}`}
-      aria-labelledby={`tab-${value}`}
+      id={`tabpanel-${ctx.id}-${value}`}
+      aria-labelledby={`tab-${ctx.id}-${value}`}
       tabIndex={0}
       className={cn(
         "mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",

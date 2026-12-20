@@ -216,9 +216,10 @@ export function saveBrandProfile(profile: BrandProfile): void {
         return;
       }
     }
-    if (!avatarDataUrl) {
-      await deleteBlob(BRAND_AVATAR_BLOB_KEY);
-    }
+    // Empty avatar, or a small/non-empty avatar stored directly in
+    // localStorage: clear any stale IndexedDB blob so an old large
+    // avatar can never resurrect over the newer stored avatar.
+    await deleteBlob(BRAND_AVATAR_BLOB_KEY);
   })();
 }
 
