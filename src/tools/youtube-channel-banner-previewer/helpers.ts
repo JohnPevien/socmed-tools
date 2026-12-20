@@ -54,6 +54,32 @@ export function computeYouTubeSafeAreaBoxes(): YouTubeSafeAreaBoxes {
   };
 }
 
+export type DeviceBannerKind = "tv" | "desktop" | "mobile";
+
+export interface DeviceBannerCropStyle {
+  widthPct: number;
+  heightPct: number;
+  aspectRatio: string;
+}
+
+/**
+ * Geometry for rendering the full 2560×1440 canvas inside a device frame.
+ * `aspectRatio` is the frame's crop slice (TV 2560×1440, desktop 2560×423,
+ * mobile 1546×423); `widthPct`/`heightPct` size the inner full-canvas layer
+ * relative to that frame, so centering it crops exactly to the slice.
+ * E.g. mobile: widthPct = (2560 / 1546) * 100 ≈ 165.5886 and
+ * heightPct = (1440 / 423) * 100 ≈ 340.4255.
+ */
+export function getDeviceBannerCropStyle(device: DeviceBannerKind): DeviceBannerCropStyle {
+  const { tv, desktop, mobileSafe } = platformSpecs.youtube.channelBanner;
+  const slice = device === "tv" ? tv : device === "desktop" ? desktop : mobileSafe;
+  return {
+    widthPct: (tv.width / slice.width) * 100,
+    heightPct: (tv.height / slice.height) * 100,
+    aspectRatio: `${slice.width} / ${slice.height}`,
+  };
+}
+
 export interface YouTubeBannerValidation {
   valid: boolean;
   isValid: boolean;
@@ -100,7 +126,9 @@ export function validateYouTubeBannerFile(
     width >= YOUTUBE_BANNER_RECOMMENDED_WIDTH &&
     height >= YOUTUBE_BANNER_RECOMMENDED_HEIGHT;
   const withinSizeLimit =
-    Number.isFinite(fileSizeBytes) && fileSizeBytes <= YOUTUBE_BANNER_MAX_FILE_SIZE_BYTES;
+    Number.isFinite(fileSizeBytes) &&
+    fileSizeBytes >= 0 &&
+    fileSizeBytes <= YOUTUBE_BANNER_MAX_FILE_SIZE_BYTES;
 
   if (!hasDimensions) {
     issues.push("Could not read the image dimensions.");

@@ -34,7 +34,9 @@ import { useToolState } from "@/lib/use-tool-state";
 import { cn } from "@/lib/utils";
 import {
   computeYouTubeSafeAreaBoxes,
+  getDeviceBannerCropStyle,
   validateYouTubeBannerFile,
+  type DeviceBannerKind,
   type YouTubeSafeAreaBoxes,
 } from "./helpers";
 
@@ -161,9 +163,9 @@ export default function YouTubeChannelBannerPreviewer() {
     : "map";
 
   const bannerValidation = useMemo(() => {
-    if (state.bannerWidth <= 0 || state.bannerHeight <= 0) return null;
+    if (!state.bannerImage || state.bannerWidth <= 0 || state.bannerHeight <= 0) return null;
     return validateYouTubeBannerFile(state.bannerWidth, state.bannerHeight, state.bannerFileSize);
-  }, [state.bannerWidth, state.bannerHeight, state.bannerFileSize]);
+  }, [state.bannerImage, state.bannerWidth, state.bannerHeight, state.bannerFileSize]);
 
   const displayName = state.channelName.trim() || "Your Channel";
   const displayHandle = formatHandle(state.handle);
@@ -278,23 +280,35 @@ export default function YouTubeChannelBannerPreviewer() {
     );
   };
 
-  const renderBannerFill = () => {
+  const renderBannerFill = (device: DeviceBannerKind) => {
+    const crop = getDeviceBannerCropStyle(device);
+    const layerStyle = {
+      width: `${crop.widthPct}%`,
+      height: `${crop.heightPct}%`,
+      left: "50%",
+      top: "50%",
+      transform: "translate(-50%, -50%)",
+    };
     if (state.bannerImage) {
       return (
-        <img
-          src={state.bannerImage}
-          alt="Channel banner artwork"
-          draggable={false}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+        <div className="absolute" style={layerStyle}>
+          <img
+            src={state.bannerImage}
+            alt="Channel banner artwork"
+            draggable={false}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </div>
       );
     }
     return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-indigo-600 via-purple-600 to-rose-500 p-4 text-center text-white">
-        <span className="text-sm font-semibold sm:text-lg">{displayName}</span>
-        <span className="text-[11px] opacity-85 sm:text-xs">
-          {displayHandle} · 2560 × 1440 channel art
-        </span>
+      <div className="absolute" style={layerStyle}>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-indigo-600 via-purple-600 to-rose-500 p-4 text-center text-white">
+          <span className="text-sm font-semibold sm:text-lg">{displayName}</span>
+          <span className="text-[11px] opacity-85 sm:text-xs">
+            {displayHandle} · 2560 × 1440 channel art
+          </span>
+        </div>
       </div>
     );
   };
@@ -321,9 +335,9 @@ export default function YouTubeChannelBannerPreviewer() {
     <div className="w-full max-w-[1120px] overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 shadow-sm">
       <div
         className="relative w-full"
-        style={{ aspectRatio: `${bannerSpecs.tv.width} / ${bannerSpecs.tv.height}` }}
+        style={{ aspectRatio: getDeviceBannerCropStyle("tv").aspectRatio }}
       >
-        {renderBannerFill()}
+        {renderBannerFill("tv")}
         {boxDefs
           .filter((def) => def.visible)
           .map((def) => {
@@ -409,9 +423,9 @@ export default function YouTubeChannelBannerPreviewer() {
       </div>
       <div
         className="relative w-full overflow-hidden"
-        style={{ aspectRatio: `${bannerSpecs.desktop.width} / ${bannerSpecs.desktop.height}` }}
+        style={{ aspectRatio: getDeviceBannerCropStyle("desktop").aspectRatio }}
       >
-        {renderBannerFill()}
+        {renderBannerFill("desktop")}
       </div>
       <div className="flex flex-wrap items-start gap-4 px-4 py-4 sm:px-6">
         {renderAvatar("size-20 text-2xl sm:size-24 sm:text-3xl")}
@@ -468,11 +482,9 @@ export default function YouTubeChannelBannerPreviewer() {
       </div>
       <div
         className="relative w-full overflow-hidden"
-        style={{
-          aspectRatio: `${bannerSpecs.mobileSafe.width} / ${bannerSpecs.mobileSafe.height}`,
-        }}
+        style={{ aspectRatio: getDeviceBannerCropStyle("mobile").aspectRatio }}
       >
-        {renderBannerFill()}
+        {renderBannerFill("mobile")}
       </div>
       <div className="px-4 py-3">
         <div className="flex items-center gap-3">
@@ -532,9 +544,9 @@ export default function YouTubeChannelBannerPreviewer() {
   const renderTvPreview = () => (
     <div
       className="relative w-full max-w-[1120px] overflow-hidden rounded-xl border border-black bg-black text-white shadow-sm"
-      style={{ aspectRatio: `${bannerSpecs.tv.width} / ${bannerSpecs.tv.height}` }}
+      style={{ aspectRatio: getDeviceBannerCropStyle("tv").aspectRatio }}
     >
-      {renderBannerFill()}
+      {renderBannerFill("tv")}
       <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-md bg-black/40 px-2 py-1 font-semibold tracking-tight">
         <span className="flex size-5 items-center justify-center rounded bg-red-600 text-white">
           <Play aria-hidden="true" className="size-3 fill-current" />

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   YOUTUBE_BANNER_MAX_FILE_SIZE_BYTES,
   computeYouTubeSafeAreaBoxes,
+  getDeviceBannerCropStyle,
   validateYouTubeBannerFile,
 } from "../helpers";
 
@@ -54,6 +55,40 @@ describe("computeYouTubeSafeAreaBoxes", () => {
     expect(boxes.tablet.left).toBeGreaterThan(boxes.desktop.left);
     expect(boxes.mobileSafe.top).toBeCloseTo(boxes.tablet.top, 10);
     expect(boxes.mobileSafe.height).toBeCloseTo(boxes.desktop.height, 10);
+  });
+});
+
+describe("getDeviceBannerCropStyle", () => {
+  it("returns the full canvas at 100% × 100% for TV (2560×1440)", () => {
+    const crop = getDeviceBannerCropStyle("tv");
+    expect(crop).toEqual({ widthPct: 100, heightPct: 100, aspectRatio: "2560 / 1440" });
+  });
+
+  it("returns full width and 340.4255% height for desktop (2560×423)", () => {
+    const crop = getDeviceBannerCropStyle("desktop");
+    expect(crop.widthPct).toBe(100);
+    expect(crop.heightPct).toBe((1440 / 423) * 100);
+    expect(crop.heightPct).toBeCloseTo(340.4255319148936, 10);
+    expect(crop.aspectRatio).toBe("2560 / 423");
+  });
+
+  it("returns 165.5886% × 340.4255% for mobile (1546×423)", () => {
+    const crop = getDeviceBannerCropStyle("mobile");
+    expect(crop.widthPct).toBe((2560 / 1546) * 100);
+    expect(crop.widthPct).toBeCloseTo(165.58861578266496, 10);
+    expect(crop.heightPct).toBe((1440 / 423) * 100);
+    expect(crop.heightPct).toBeCloseTo(340.4255319148936, 10);
+    expect(crop.aspectRatio).toBe("1546 / 423");
+  });
+
+  it("crops mobile horizontally and shares the desktop vertical crop", () => {
+    const mobile = getDeviceBannerCropStyle("mobile");
+    const desktop = getDeviceBannerCropStyle("desktop");
+    expect(mobile.widthPct).toBeGreaterThan(desktop.widthPct);
+    expect(mobile.heightPct).toBe(desktop.heightPct);
+    // Mobile slice is 1546/2560 of canvas width and 423/1440 of canvas height.
+    expect((1546 / 2560) * 100 * (mobile.widthPct / 100)).toBeCloseTo(100, 10);
+    expect((423 / 1440) * 100 * (mobile.heightPct / 100)).toBeCloseTo(100, 10);
   });
 });
 
@@ -119,6 +154,14 @@ describe("validateYouTubeBannerFile", () => {
     expect(result.withinSizeLimit).toBe(false);
     expect(result.isWithinSizeLimit).toBe(false);
     expect(result.meetsIdeal).toBe(true);
+    expect(result.valid).toBe(false);
+    expect(result.issues.some((issue) => issue.includes("6 MB"))).toBe(true);
+  });
+
+  it("rejects negative file sizes", () => {
+    const result = validateYouTubeBannerFile(2560, 1440, -1);
+    expect(result.withinSizeLimit).toBe(false);
+    expect(result.isWithinSizeLimit).toBe(false);
     expect(result.valid).toBe(false);
     expect(result.issues.some((issue) => issue.includes("6 MB"))).toBe(true);
   });
