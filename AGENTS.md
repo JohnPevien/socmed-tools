@@ -6,8 +6,8 @@ The React app in `src/` is separate. Touch it only when asked about the app.
 
 ## Steps
 
-1. **Split the script into slides.** Slide markers or a slide count in the script win. Otherwise one idea is a single image, and several ideas are a carousel: a hook, one idea per slide, then a close. Done when every line of the script has a slide.
-2. **Choose a visual direction** that comes from this script's subject: palette, typeface, layout, and one recurring motif. Follow Brand below first. Vary the layout between slides while keeping them one set.
+1. **Split the script into slides.** Slide markers or a slide count in the script win. Otherwise one idea is a single image, and several ideas are a carousel: a hook, one idea per slide, then a close. Read `guides/social.md` before splitting when the script names a platform, asks for a carousel, or must fit a platform limit. Done when every line of the script has a slide.
+2. **Choose a visual direction** that comes from this script's subject: palette, typeface, layout, and one recurring motif. Follow Brand below first. Read `guides/design.md` before choosing, to pick the style and know the checks you will run on the render. Vary the layout between slides while keeping them one set.
 3. **Write `posts/<slug>/index.html`**, following the rules below.
 4. **Render:** `node scripts/render.mjs posts/<slug>/index.html`. If `playwright-core` is missing, run `pnpm install` first. If your sandbox blocks Chrome or the network, ask to run it outside the sandbox.
 5. **Look at `posts/<slug>/out/preview.jpg`** with your image viewer. It shows every slide at about phone size. Fix and render again until the command exits 0 and, on every slide, the text is easy to read at that size, nothing collides, and the main point is the first thing you see.
@@ -26,4 +26,4 @@ The script is the copy. Use its words, and shorten only what will not fit. Facts
 
 ## Brand
 
-Nothing set yet. When the user gives a lasting preference (colours, fonts, logo, handle, tone), record it here.
+Nothing set yet. When the user gives a lasting preference (colours, fonts, logo, handle, tone), record it here. After the user reviews finished images, also record what they picked or rejected (style, palette, or layout) and the reason in their words, with the date and post slug.
