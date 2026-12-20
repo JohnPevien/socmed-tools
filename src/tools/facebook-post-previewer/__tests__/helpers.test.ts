@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   formatDomainLabel,
+  formatEngagementCount,
   getCollageSummary,
   isEligibleForColoredBackground,
+  parseEngagementCount,
   splitFacebookCaption,
 } from "../helpers";
 
@@ -194,5 +196,43 @@ describe("formatDomainLabel", () => {
   it("returns an empty string for empty input", () => {
     expect(formatDomainLabel("")).toBe("");
     expect(formatDomainLabel("   ")).toBe("");
+  });
+
+  it("falls back to manual host extraction when URL parsing throws", () => {
+    expect(formatDomainLabel("https://example.com:99999/path")).toBe("EXAMPLE.COM");
+    expect(formatDomainLabel("https://www.example.com:99999/path")).toBe("EXAMPLE.COM");
+  });
+});
+
+describe("parseEngagementCount", () => {
+  it("parses plain counts", () => {
+    expect(parseEngagementCount("128")).toBe(128);
+    expect(parseEngagementCount("0")).toBe(0);
+  });
+
+  it("strips commas from grouped counts", () => {
+    expect(parseEngagementCount("1,000")).toBe(1000);
+    expect(parseEngagementCount("1,234,567")).toBe(1234567);
+  });
+
+  it("returns 0 for empty and invalid strings", () => {
+    expect(parseEngagementCount("")).toBe(0);
+    expect(parseEngagementCount("abc")).toBe(0);
+    expect(parseEngagementCount("12a34")).toBe(0);
+    expect(parseEngagementCount("Infinity")).toBe(0);
+  });
+});
+
+describe("formatEngagementCount", () => {
+  it("formats comma-grouped counts in compact style", () => {
+    expect(formatEngagementCount("1,000")).toBe("1K");
+    expect(formatEngagementCount("1200")).toBe("1.2K");
+    expect(formatEngagementCount("128")).toBe("128");
+  });
+
+  it("renders 0 for zero and invalid input", () => {
+    expect(formatEngagementCount("0")).toBe("0");
+    expect(formatEngagementCount("")).toBe("0");
+    expect(formatEngagementCount("abc")).toBe("0");
   });
 });

@@ -39,8 +39,10 @@ import { useToolState } from "@/lib/use-tool-state";
 import { cn } from "@/lib/utils";
 import {
   formatDomainLabel,
+  formatEngagementCount,
   getCollageSummary,
   isEligibleForColoredBackground,
+  parseEngagementCount,
   splitFacebookCaption,
   type AttachmentType,
 } from "./helpers";
@@ -219,13 +221,15 @@ const PALETTES: Record<ThemeMode, FacebookPalette> = {
 
 const LINK_BLUE = "#1877f2";
 
-function formatEngagementCount(value: string): string {
-  const parsed = Number(value.replace(/,/g, ""));
-  if (!Number.isFinite(parsed) || parsed <= 0) return "0";
-  return new Intl.NumberFormat("en-US", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(parsed);
+let photoIdCounter = 0;
+
+/** Unique photo id: UUID when available, otherwise a monotonic counter. */
+function nextPhotoId(prefix: string): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+  photoIdCounter += 1;
+  return `${prefix}-${Date.now()}-${photoIdCounter}`;
 }
 
 const CAPTION_TOKEN_RE = /(#[^\s#]+|https?:\/\/[^\s]+|www\.[^\s]+)/g;
@@ -321,7 +325,7 @@ export default function FacebookPostPreviewer() {
     useToolState("facebook-post-previewer", DEFAULT_STATE);
   const { profile } = useBrandProfile();
 
-  const palette = PALETTES[state.theme];
+  const palette = PALETTES[state.theme] ?? PALETTES.light;
   const captionSplit = splitFacebookCaption(state.caption, FOLD_AT);
   const isTruncated = captionSplit.isTruncated;
   const visibleCaption = state.captionExpanded ? state.caption : captionSplit.visible;
@@ -331,7 +335,8 @@ export default function FacebookPostPreviewer() {
       ? COLORED_BACKGROUNDS.find((entry) => entry.id === state.coloredBackground)
       : undefined;
   const collage = getCollageSummary(state.photos.length);
-  const AudienceIcon = AUDIENCE_META[state.audience].Icon;
+  const audienceMeta = AUDIENCE_META[state.audience] ?? AUDIENCE_META.public;
+  const AudienceIcon = audienceMeta.Icon;
   const initials =
     state.pageName
       .trim()
@@ -371,7 +376,7 @@ export default function FacebookPostPreviewer() {
         ...prev,
         photos: [
           ...prev.photos,
-          { id: `demo-${Date.now()}`, src: "", label: `Photo ${prev.photos.length + 1}` },
+          { id: nextPhotoId("demo"), src: "", label: `Photo ${prev.photos.length + 1}` },
         ],
       };
     });
@@ -379,28 +384,49 @@ export default function FacebookPostPreviewer() {
 
   const handlePhotoFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    Array.from(files)
-      .filter((file) => file.type.startsWith("image/"))
-      .forEach((file, index) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = typeof reader.result === "string" ? reader.result : "";
-          if (!dataUrl) return;
-          const label =
-            file.name.replace(/\.[^.]+$/, "").slice(0, 28) || `Photo ${state.photos.length + 1}`;
-          setState((prev) => {
-            if (prev.photos.length >= MAX_PHOTOS) return prev;
-            return {
-              ...prev,
-              photos: [
-                ...prev.photos,
-                { id: `upload-${Date.now()}-${index}`, src: dataUrl, label },
-              ],
+    const imageFiles = Array.from(files).filter((file) => file.type.startsWith("image/"));
+    if (imageFiles.length === 0) return;
+    void Promise.allSettled(
+      imageFiles.map(
+        (file) =>
+          new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              if (typeof reader.result === "string" && reader.result) {
+                resolve(reader.result);
+              } else {
+                reject(new Error(`Could not read ${file.name}`));
+              }
             };
-          });
-        };
-        reader.readAsDataURL(file);
+            reader.onerror = () =>
+              reject(reader.error ?? new Error(`Could not read ${file.name}`));
+            reader.readAsDataURL(file);
+          }),
+      ),
+    ).then((results) => {
+      const entries: { id: string; src: string; label: string }[] = [];
+      results.forEach((result, index) => {
+        if (result.status !== "fulfilled" || !result.value) return;
+        const file = imageFiles[index];
+        if (!file) return;
+        entries.push({
+          id: nextPhotoId("upload"),
+          src: result.value,
+          label: file.name.replace(/\.[^.]+$/, "").slice(0, 28),
+        });
       });
+      if (entries.length === 0) return;
+      setState((prev) => {
+        const available = MAX_PHOTOS - prev.photos.length;
+        if (available <= 0) return prev;
+        const additions = entries.slice(0, available).map((entry, idx) => ({
+          id: entry.id,
+          src: entry.src,
+          label: entry.label || `Photo ${prev.photos.length + idx + 1}`,
+        }));
+        return { ...prev, photos: [...prev.photos, ...additions] };
+      });
+    });
   };
 
   const movePhoto = (index: number, direction: -1 | 1) => {
@@ -522,7 +548,6 @@ export default function FacebookPostPreviewer() {
           <button
             type="button"
             aria-pressed={state.coloredBackground === "none"}
-            disabled={!coloredEligible}
             onClick={() => updateField("coloredBackground", "none")}
             className={cn(
               "rounded-md border px-2.5 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50",
@@ -1071,8 +1096,8 @@ export default function FacebookPostPreviewer() {
   const commentTotal = formatEngagementCount(state.commentCount);
   const shareTotal = formatEngagementCount(state.shareCount);
   const engagementNotes = [
-    Number(state.commentCount) > 0 ? `${commentTotal} comments` : null,
-    Number(state.shareCount) > 0 ? `${shareTotal} shares` : null,
+    parseEngagementCount(state.commentCount) > 0 ? `${commentTotal} comments` : null,
+    parseEngagementCount(state.shareCount) > 0 ? `${shareTotal} shares` : null,
   ].filter(Boolean);
 
   const renderFooter = () => (
@@ -1101,7 +1126,7 @@ export default function FacebookPostPreviewer() {
               ))}
             </span>
           ) : null}
-          {Number(state.reactionCount) > 0 ? <span>{reactionTotal}</span> : null}
+          {parseEngagementCount(state.reactionCount) > 0 ? <span>{reactionTotal}</span> : null}
         </div>
         {engagementNotes.length > 0 ? (
           <span className="shrink-0 text-right">{engagementNotes.join(" · ")}</span>
@@ -1195,7 +1220,7 @@ export default function FacebookPostPreviewer() {
             >
               <span>{metaParts.join(" · ")}</span>
               <span aria-hidden="true">·</span>
-              <AudienceIcon aria-label={AUDIENCE_META[state.audience].label} className="size-3.5" />
+              <AudienceIcon aria-label={audienceMeta.label} className="size-3.5" />
             </p>
           </div>
         </header>

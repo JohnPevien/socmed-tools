@@ -1,5 +1,29 @@
 export type AttachmentType = "none" | "photos" | "link-card";
 
+/**
+ * Parse an engagement count entered as free text. Commas are stripped so
+ * grouped values like "1,000" parse as 1000; empty and non-finite input
+ * ("abc", "Infinity") parses to 0.
+ */
+export function parseEngagementCount(value: string): number {
+  const raw = typeof value === "string" ? value : value == null ? "" : String(value);
+  const parsed = Number(raw.replace(/,/g, "").trim());
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+/**
+ * Render an engagement count in Facebook's compact style ("1.2K").
+ * Zero, negative, and invalid input render as "0".
+ */
+export function formatEngagementCount(value: string): string {
+  const parsed = parseEngagementCount(value);
+  if (parsed <= 0) return "0";
+  return new Intl.NumberFormat("en-US", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(parsed);
+}
+
 export interface FacebookCaptionSplit {
   visible: string;
   hidden: string;
