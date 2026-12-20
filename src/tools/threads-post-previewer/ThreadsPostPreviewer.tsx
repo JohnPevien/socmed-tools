@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import {
   BadgeCheck,
   ChevronLeft,
@@ -96,7 +96,7 @@ const DEFAULT_STATE: ThreadsPostState = {
   postText:
     "Shipping day! We rebuilt our design system from scratch — faster, accessible, and honestly kind of beautiful. Huge thanks to @alexrivera for the pair sessions. #buildinpublic #designsystems",
   attachmentMode: "none",
-  carouselImages: [],
+  carouselImages: Array.from({ length: MAX_CAROUSEL_IMAGES }, () => ""),
   carouselIndex: 0,
   quoteHandle: "alexrivera",
   quoteVerified: true,
@@ -234,21 +234,77 @@ function CarouselPreview({
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastReportedRef = useRef(index);
+  const programmaticTargetRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reportedByScrollRef = useRef(false);
   const total = images.length;
   const activeIndex = clampCarouselIndex(index, total);
 
+  const clearProgrammaticScroll = useCallback(() => {
+    programmaticTargetRef.current = null;
+    if (settleTimerRef.current !== null) {
+      clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleProgrammaticSettle = useCallback(
+    (delay: number) => {
+      if (settleTimerRef.current !== null) {
+        clearTimeout(settleTimerRef.current);
+      }
+      settleTimerRef.current = setTimeout(() => {
+        settleTimerRef.current = null;
+        programmaticTargetRef.current = null;
+      }, delay);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (settleTimerRef.current !== null) {
+        clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
+      }
+    };
+  }, []);
+
   useEffect(() => {
     lastReportedRef.current = activeIndex;
+    const reportedByScroll = reportedByScrollRef.current;
+    reportedByScrollRef.current = false;
     const container = scrollRef.current;
-    if (!container || total < 2) return;
+    if (!container || total < 2) {
+      clearProgrammaticScroll();
+      return;
+    }
     const firstCard = container.firstElementChild;
     if (!firstCard) return;
     const step = firstCard.getBoundingClientRect().width + 12;
+    if (step <= 0) return;
     const target = activeIndex * step;
-    if (Math.abs(container.scrollLeft - target) > 4) {
-      container.scrollTo({ left: target, behavior: "smooth" });
+
+    if (reportedByScroll) {
+      clearProgrammaticScroll();
+      return;
     }
-  }, [activeIndex, total]);
+    if (Math.abs(container.scrollLeft - target) <= 4) {
+      clearProgrammaticScroll();
+      return;
+    }
+
+    const nearestIndex = clampCarouselIndex(
+      Math.round(container.scrollLeft / step),
+      total,
+    );
+    programmaticTargetRef.current = target;
+    scheduleProgrammaticSettle(800);
+    container.scrollTo({
+      left: target,
+      behavior: Math.abs(activeIndex - nearestIndex) > 1 ? "instant" : "smooth",
+    });
+  }, [activeIndex, total, clearProgrammaticScroll, scheduleProgrammaticSettle]);
 
   if (total === 0) {
     return (
@@ -278,12 +334,28 @@ function CarouselPreview({
     if (!firstCard) return;
     const step = firstCard.getBoundingClientRect().width + 12;
     if (step <= 0) return;
+
+    const programmaticTarget = programmaticTargetRef.current;
+    if (programmaticTarget !== null) {
+      if (Math.abs(container.scrollLeft - programmaticTarget) <= 4) {
+        clearProgrammaticScroll();
+        lastReportedRef.current = clampCarouselIndex(
+          Math.round(programmaticTarget / step),
+          total,
+        );
+      } else {
+        scheduleProgrammaticSettle(250);
+      }
+      return;
+    }
+
     const next = clampCarouselIndex(
       Math.round(container.scrollLeft / step),
       total,
     );
     if (next !== lastReportedRef.current) {
       lastReportedRef.current = next;
+      reportedByScrollRef.current = true;
       onIndexChange(next);
     }
   };
@@ -293,6 +365,8 @@ function CarouselPreview({
       <div
         ref={scrollRef}
         onScroll={handleScroll}
+        onPointerDown={clearProgrammaticScroll}
+        onWheel={clearProgrammaticScroll}
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         aria-label="Carousel images"
       >
@@ -544,6 +618,7 @@ export default function ThreadsPostPreviewer() {
   const charMax = platformSpecs.threads.characterLimits.max;
   const charCount = countThreadsCharacters(state.postText);
   const activeReplies = state.showReplies ? state.replies : [];
+  const previewCarouselImages = state.carouselImages.filter(Boolean);
 
   const handleApplyBrand = () => {
     const brandHandle = stripAt(profile.handle);
@@ -557,17 +632,17 @@ export default function ThreadsPostPreviewer() {
 
   const handleCarouselSlotChange = (slotIndex: number, dataUrl: string | null) => {
     setState((prev) => {
-      const next = [...prev.carouselImages];
-      if (dataUrl) {
-        next[slotIndex] = dataUrl;
-      } else {
-        next.splice(slotIndex, 1);
-      }
-      const cleaned = next.filter(Boolean);
+      const next = Array.from({ length: MAX_CAROUSEL_IMAGES }, (_, index) =>
+        prev.carouselImages[index] ? prev.carouselImages[index] : "",
+      );
+      next[slotIndex] = dataUrl ?? "";
       return {
         ...prev,
-        carouselImages: cleaned,
-        carouselIndex: clampCarouselIndex(prev.carouselIndex, cleaned.length),
+        carouselImages: next,
+        carouselIndex: clampCarouselIndex(
+          prev.carouselIndex,
+          next.filter(Boolean).length,
+        ),
       };
     });
   };
@@ -579,6 +654,34 @@ export default function ThreadsPostPreviewer() {
         reply.id === id ? { ...reply, ...patch } : reply,
       ),
     }));
+  };
+
+  const removeReply = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      replies: prev.replies.filter((reply) => reply.id !== id),
+    }));
+  };
+
+  const addReply = () => {
+    const id = makeReplyId();
+    setState((prev) =>
+      prev.replies.length >= MAX_REPLIES
+        ? prev
+        : {
+            ...prev,
+            replies: [
+              ...prev.replies,
+              {
+                id,
+                handle: "",
+                verified: false,
+                timestamp: "now",
+                text: "",
+              },
+            ],
+          },
+    );
   };
 
   const handleCountChange = (field: CountField, raw: string) => {
@@ -769,7 +872,7 @@ export default function ThreadsPostPreviewer() {
                   key={slotIndex}
                   compact
                   label={`Image ${slotIndex + 1}`}
-                  value={state.carouselImages[slotIndex] ?? null}
+                  value={state.carouselImages[slotIndex] || null}
                   onChange={(dataUrl) =>
                     handleCarouselSlotChange(slotIndex, dataUrl)
                   }
@@ -917,12 +1020,7 @@ export default function ThreadsPostPreviewer() {
                     variant="ghost"
                     size="sm"
                     aria-label={`Remove reply ${replyIndex + 1}`}
-                    onClick={() =>
-                      updateField(
-                        "replies",
-                        state.replies.filter((item) => item.id !== reply.id),
-                      )
-                    }
+                    onClick={() => removeReply(reply.id)}
                   >
                     <Trash2 aria-hidden="true" />
                     Remove
@@ -980,18 +1078,7 @@ export default function ThreadsPostPreviewer() {
               variant="outline"
               className="w-full"
               disabled={state.replies.length >= MAX_REPLIES}
-              onClick={() =>
-                updateField("replies", [
-                  ...state.replies,
-                  {
-                    id: makeReplyId(),
-                    handle: "",
-                    verified: false,
-                    timestamp: "now",
-                    text: "",
-                  },
-                ])
-              }
+              onClick={addReply}
             >
               <Plus aria-hidden="true" />
               Add reply ({state.replies.length}/{MAX_REPLIES})
@@ -1120,12 +1207,12 @@ export default function ThreadsPostPreviewer() {
             {state.attachmentMode === "carousel" ? (
               <div className="mt-3">
                 <CarouselPreview
-                  images={state.carouselImages}
+                  images={previewCarouselImages}
                   index={state.carouselIndex}
                   onIndexChange={(next) =>
                     updateField(
                       "carouselIndex",
-                      clampCarouselIndex(next, state.carouselImages.length),
+                      clampCarouselIndex(next, previewCarouselImages.length),
                     )
                   }
                 />

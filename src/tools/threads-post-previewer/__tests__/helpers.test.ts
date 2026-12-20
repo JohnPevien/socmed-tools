@@ -155,6 +155,18 @@ describe("clampCarouselIndex", () => {
   it("returns 0 for NaN", () => {
     expect(clampCarouselIndex(Number.NaN, 5)).toBe(0);
   });
+
+  it("returns 0 for fractional totals below 1", () => {
+    expect(clampCarouselIndex(0, 0.5)).toBe(0);
+    expect(clampCarouselIndex(2, 0.5)).toBe(0);
+    expect(clampCarouselIndex(1, 0.99)).toBe(0);
+  });
+
+  it("clamps +Infinity to the last slide and -Infinity to the first", () => {
+    expect(clampCarouselIndex(Number.POSITIVE_INFINITY, 5)).toBe(4);
+    expect(clampCarouselIndex(Number.POSITIVE_INFINITY, 1)).toBe(0);
+    expect(clampCarouselIndex(Number.NEGATIVE_INFINITY, 5)).toBe(0);
+  });
 });
 
 describe("formatThreadsCount", () => {

@@ -68,9 +68,9 @@ export function tokenizeThreadsText(text: string): ThreadsToken[] {
 
 /** Clamp a carousel slide index into `[0, total - 1]` (0 when empty). */
 export function clampCarouselIndex(index: number, total: number): number {
-  if (!Number.isFinite(total) || total <= 0) return 0;
+  if (!Number.isFinite(total) || Math.floor(total) < 1) return 0;
   const maxIndex = Math.floor(total) - 1;
-  if (!Number.isFinite(index)) return 0;
+  if (Number.isNaN(index)) return 0;
   return Math.min(maxIndex, Math.max(0, Math.floor(index)));
 }
 
