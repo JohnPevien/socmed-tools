@@ -1,6 +1,6 @@
 # Choosing a style and judging the result
 
-Use this guide to pick one visual direction for a post and to judge each render before delivery. Direction comes from the script subject, within the lasting preferences recorded in the Brand section of the main instructions. Text sizes and slide sizes in the main instructions win over any style preference below.
+Use this guide to pick one visual direction for a post and to judge each render before delivery. Direction comes from the script subject, within the lasting preferences recorded in the brand's `brand.md`. Text sizes and slide sizes in the main instructions win over any style preference below.
 
 ## Pick a direction
 
@@ -8,16 +8,16 @@ Use this guide to pick one visual direction for a post and to judge each render 
 - Choose one primary style below. Do not blend two signatures in one post. Strengthen the chosen signature instead of adding unrelated decoration.
 - Photo-led styles need a user supplied photo or cut-out. With no image, use type, colour blocks, CSS shapes, or inline SVG drawn for this post.
 - Keep palette, typefaces, grid, and motif the same on every slide. Vary composition, scale, and crop between slides.
-- If Brand records styles the user liked or rejected, prefer the liked ones and avoid the rejected looks for the recorded reasons. Otherwise fit the style to the content type in the library.
+- If `brand.md` records styles the user liked or rejected, prefer the liked ones and avoid the rejected looks for the recorded reasons. Otherwise fit the style to the content type in the library.
 
 ## Rules that apply to every style
 
-- One focal point per slide. Eye order: headline, then key fact (who, what, when, or where, if given), then supporting detail, then logo or handle only if supplied by the script or Brand.
+- One focal point per slide. Eye order: headline, then key fact (who, what, when, or where, if given), then supporting detail, then logo or handle only if supplied by the script or brand.
 - Fewer, bigger elements and generous empty space. Delete shapes or icons with no meaning and no eye guidance. The one recurring motif is allowed to tie the set together.
 - At most 2 typefaces (1 display and 1 text) and 3 text size tiers. Headline at least 2.5 times body size when space allows. Collage and zine styles may vary letterforms on short display words only; reading text stays in the 2 main faces.
 - Tight leading on display type, comfortable leading on body text. No widows or orphans. Rebreak headline lines at meaning, then adjust size or tracking. Shorten copy only under the Copy rule in the main instructions, never shrink text under the minimums there.
 - Palette: 1 dominant colour, 1 accent, plus neutrals, unless the style entry states its own palette. Recolour everything else with CSS variables.
-- Contrast at least 4.5 to 1 for body text and 3 to 1 for large display text, checked where text sits on a photo or gradient. Get contrast from colour, scale, or a solid block behind text, not from stretched, outlined, glowing, or drop-shadowed text. Text effects only when Brand or script asks and checks pass. Hard offset shadows on boxes only where a style entry calls for them.
+- Contrast at least 4.5 to 1 for body text and 3 to 1 for large display text, checked where text sits on a photo or gradient. Get contrast from colour, scale, or a solid block behind text, not from stretched, outlined, glowing, or drop-shadowed text. Text effects only when the brand or script asks and checks pass. Hard offset shadows on boxes only where a style entry calls for them.
 - Align to a grid: every element shares a left edge, right edge, or centre with another. Keep outer margins from the main instructions, equal gaps within a group, wider gaps between groups. Near misses are defects.
 - User photos keep their aspect ratio via CSS cropping (`object-fit`, `object-position`): eyes or subject on the upper third, no cut-off limbs at joints, no upscaling past native resolution if it turns visibly soft. Text over a photo goes on a calm area, a different crop, or a solid or gradient block.
 - A supplied logo is placed as an image, unaltered: no recolour, stretch, effects, or tight cropping. Keep it in a consistent corner, aligned to the grid, with clear space.

@@ -1,4 +1,4 @@
-// Usage: node scripts/render.mjs posts/<slug>/index.html
+// Usage: node scripts/render.mjs brands/<brand>/posts/<slug>/index.html
 // Saves each .slide as out/01.png, 02.png, ... plus out/preview.jpg. Exits 1 if it finds a problem.
 import { mkdir, readdir, rm } from "node:fs/promises";
 import path from "node:path";
@@ -7,7 +7,7 @@ import { chromium } from "playwright-core";
 
 const file = process.argv[2];
 if (!file) {
-  console.error("Usage: node scripts/render.mjs posts/<slug>/index.html");
+  console.error("Usage: node scripts/render.mjs brands/<brand>/posts/<slug>/index.html");
   process.exit(1);
 }
 

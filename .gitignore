@@ -23,5 +23,5 @@ dist-ssr
 *.sln
 *.sw?
 
-# Rendered posts
-posts/*/out
+# Private brand folders and posts
+/brands
