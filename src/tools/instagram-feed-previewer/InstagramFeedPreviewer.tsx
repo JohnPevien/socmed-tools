@@ -30,6 +30,7 @@ import {
   MAX_HASHTAGS,
   countHashtags,
   getAspectClass,
+  slideIndexAfterRemoval,
   splitInstagramCaption,
   tokenizeInstagramCaption,
   type InstagramAspectRatio,
@@ -226,7 +227,7 @@ export default function InstagramFeedPreviewer() {
       return {
         ...prev,
         slides: kept,
-        activeSlide: Math.min(prev.activeSlide, kept.length - 1),
+        activeSlide: slideIndexAfterRemoval(prev.activeSlide, index, kept.length),
       };
     });
   };

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   countHashtags,
   getAspectClass,
+  slideIndexAfterRemoval,
   splitInstagramCaption,
   tokenizeInstagramCaption,
 } from "../helpers";
@@ -148,5 +149,23 @@ describe("countHashtags", () => {
   it("ignores a bare hash sign without a tag", () => {
     expect(countHashtags("Price is #5 today only")).toBe(1);
     expect(countHashtags("No tags here #")).toBe(0);
+  });
+});
+
+describe("slideIndexAfterRemoval", () => {
+  it("shifts the active index down when an earlier slide is removed", () => {
+    expect(slideIndexAfterRemoval(2, 0, 3)).toBe(1);
+    expect(slideIndexAfterRemoval(1, 0, 2)).toBe(0);
+  });
+
+  it("keeps the index when the active or a later slide is removed", () => {
+    expect(slideIndexAfterRemoval(1, 1, 2)).toBe(1);
+    expect(slideIndexAfterRemoval(0, 2, 2)).toBe(0);
+  });
+
+  it("clamps to the new last slide and handles empty lists", () => {
+    expect(slideIndexAfterRemoval(2, 2, 2)).toBe(1);
+    expect(slideIndexAfterRemoval(0, 0, 0)).toBe(0);
+    expect(slideIndexAfterRemoval(3, 1, 0)).toBe(0);
   });
 });

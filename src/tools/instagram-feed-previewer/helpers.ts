@@ -16,6 +16,22 @@ export interface CaptionToken {
 /** Instagram allows at most 30 hashtags per caption. */
 export const MAX_HASHTAGS = 30;
 
+/**
+ * Active slide index after removing the slide at `removedIndex` from a list
+ * that now has `keptLength` slides. Removing an earlier slide shifts the
+ * active slide down one so the same slide stays selected; removing the
+ * active or a later slide keeps the index, clamped to the new last slide.
+ */
+export function slideIndexAfterRemoval(
+  activeSlide: number,
+  removedIndex: number,
+  keptLength: number,
+): number {
+  if (keptLength <= 0) return 0;
+  if (removedIndex < activeSlide) return activeSlide - 1;
+  return Math.min(Math.max(activeSlide, 0), keptLength - 1);
+}
+
 const HASHTAG_PATTERN = /#[\p{L}\p{N}_]+/gu;
 const TOKEN_SPLIT_PATTERN = /(#[A-Za-z0-9_]+|@[A-Za-z0-9_.]+)/g;
 
