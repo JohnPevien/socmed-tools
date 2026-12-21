@@ -70,16 +70,23 @@ export function evaluateYouTubeThumbnail(
   width: number,
   height: number,
   fileSizeBytes: number,
+  hasImage = true,
 ): YouTubeThumbnailEvaluation {
   const issues: string[] = [];
 
-  const hasDimensions = width > 0 && height > 0;
-  if (!hasDimensions) {
+  // Draft/share persistence strips large thumbnail data URLs but keeps the
+  // dimensions, so a missing image must never audit on its stale numbers.
+  const hasDimensions = hasImage && width > 0 && height > 0;
+  if (!hasImage) {
+    issues.push("No thumbnail uploaded — upload an image to audit it.");
+  } else if (!hasDimensions) {
     issues.push("Missing thumbnail dimensions — upload an image to audit it.");
   }
 
   const isIdealSize =
-    width === YOUTUBE_THUMBNAIL_IDEAL_WIDTH && height === YOUTUBE_THUMBNAIL_IDEAL_HEIGHT;
+    hasImage &&
+    width === YOUTUBE_THUMBNAIL_IDEAL_WIDTH &&
+    height === YOUTUBE_THUMBNAIL_IDEAL_HEIGHT;
 
   const isSixteenByNine =
     hasDimensions && Math.abs(width / height - 16 / 9) <= 0.01;
@@ -89,14 +96,14 @@ export function evaluateYouTubeThumbnail(
     );
   }
 
-  const meetsMinimumWidth = width >= YOUTUBE_THUMBNAIL_MIN_WIDTH;
+  const meetsMinimumWidth = hasImage && width >= YOUTUBE_THUMBNAIL_MIN_WIDTH;
   if (hasDimensions && !meetsMinimumWidth) {
     issues.push(
       `Too narrow — ${width}px wide. YouTube recommends at least ${YOUTUBE_THUMBNAIL_MIN_WIDTH}px (1280×720 ideal).`,
     );
   }
 
-  const withinSizeLimit = fileSizeBytes <= YOUTUBE_THUMBNAIL_MAX_BYTES;
+  const withinSizeLimit = !hasImage || fileSizeBytes <= YOUTUBE_THUMBNAIL_MAX_BYTES;
   if (!withinSizeLimit) {
     issues.push(
       `Over the 2 MB size limit (${formatMegabytes(fileSizeBytes)}). Compress the thumbnail before uploading.`,

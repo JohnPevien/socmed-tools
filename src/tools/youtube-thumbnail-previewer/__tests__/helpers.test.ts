@@ -200,6 +200,16 @@ describe("evaluateYouTubeThumbnail", () => {
     });
   });
 
+  it("flags a missing image even when stale dimensions remain", () => {
+    const result = evaluateYouTubeThumbnail(1280, 720, ONE_MB, false);
+    expect(result.status).toBe("needs-work");
+    expect(result.isIdealSize).toBe(false);
+    expect(result.meetsMinimumWidth).toBe(false);
+    expect(result.issues).toEqual([
+      "No thumbnail uploaded — upload an image to audit it.",
+    ]);
+  });
+
   it("combines a ratio issue and a size issue", () => {
     const result = evaluateYouTubeThumbnail(800, 600, 3 * ONE_MB);
     expect(result.status).toBe("needs-work");

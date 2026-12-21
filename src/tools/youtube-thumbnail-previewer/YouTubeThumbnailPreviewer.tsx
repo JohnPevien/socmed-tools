@@ -234,12 +234,14 @@ function ThumbnailAudit({
   width,
   height,
   sizeBytes,
+  hasImage,
 }: {
   width: number;
   height: number;
   sizeBytes: number;
+  hasImage: boolean;
 }) {
-  if (width <= 0 && height <= 0) {
+  if (!hasImage || (width <= 0 && height <= 0)) {
     return (
       <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
         <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
@@ -248,7 +250,7 @@ function ThumbnailAudit({
       </p>
     );
   }
-  const evaluation = evaluateYouTubeThumbnail(width, height, sizeBytes);
+  const evaluation = evaluateYouTubeThumbnail(width, height, sizeBytes, hasImage);
   const rows: { label: string; ok: boolean; soft?: boolean }[] = [
     {
       label: `Ideal 1280×720 — yours is ${width}×${height}`,
@@ -1199,6 +1201,7 @@ export default function YouTubeThumbnailPreviewer() {
           width={state.thumbnailAWidth}
           height={state.thumbnailAHeight}
           sizeBytes={state.thumbnailASizeBytes}
+          hasImage={Boolean(state.thumbnailA)}
         />
       </section>
 
@@ -1215,6 +1218,7 @@ export default function YouTubeThumbnailPreviewer() {
             width={state.thumbnailBWidth}
             height={state.thumbnailBHeight}
             sizeBytes={state.thumbnailBSizeBytes}
+            hasImage={Boolean(state.thumbnailB)}
           />
         </section>
       ) : null}
