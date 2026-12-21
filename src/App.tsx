@@ -336,7 +336,7 @@ function App() {
         activeToolId={toolId ?? null}
         currentToolName={activeTool?.name ?? null}
       >
-        {toolId ? <ToolRoute toolId={toolId} /> : <HomeDirectory />}
+        {toolId ? <ToolRoute key={hash} toolId={toolId} /> : <HomeDirectory />}
       </AppShell>
     </BrandProfileProvider>
   );
