@@ -347,11 +347,20 @@ export default function FacebookPostPreviewer() {
       .join("") || "FB";
 
   const applyBrand = () => {
+    const hasBrandFields = Boolean(
+      profile.displayName ||
+        profile.handle ||
+        profile.headline ||
+        profile.bio ||
+        profile.website ||
+        profile.location ||
+        profile.avatarDataUrl,
+    );
     setState((prev) => {
       const next = { ...prev };
       if (profile.displayName.trim()) next.pageName = profile.displayName.trim();
       if (profile.avatarDataUrl) next.avatarDataUrl = profile.avatarDataUrl;
-      if (profile.verified) next.verified = true;
+      if (hasBrandFields) next.verified = profile.verified;
       return next;
     });
   };
