@@ -74,16 +74,18 @@ const NINE_BY_SIXTEEN = 9 / 16;
 export function evaluateReelCoverResolution(
   width: number,
   height: number,
+  hasImage = true,
 ): ReelCoverResolution {
   if (
+    !hasImage ||
     !Number.isFinite(width) ||
     !Number.isFinite(height) ||
     width <= 0 ||
     height <= 0
   ) {
     return {
-      width,
-      height,
+      width: hasImage ? width : 0,
+      height: hasImage ? height : 0,
       status: "missing",
       isIdeal: false,
       isNineBySixteen: false,

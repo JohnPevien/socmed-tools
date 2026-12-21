@@ -140,5 +140,9 @@ describe("evaluateReelCoverResolution", () => {
     expect(evaluateReelCoverResolution(1080, 0).status).toBe("missing");
     expect(evaluateReelCoverResolution(0, 0).isIdeal).toBe(false);
     expect(evaluateReelCoverResolution(Number.NaN, 1920).status).toBe("missing");
+    const stripped = evaluateReelCoverResolution(1080, 1920, false);
+    expect(stripped.status).toBe("missing");
+    expect(stripped.isIdeal).toBe(false);
+    expect(stripped.width).toBe(0);
   });
 });

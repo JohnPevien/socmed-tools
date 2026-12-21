@@ -313,7 +313,11 @@ export default function IgReelCoverCropPreviewer() {
   const boxes = computeReelCropBoxes(state.gridOffsetPct);
   const clampedOffset = clampPct(state.gridOffsetPct);
   const backgroundOffsetPct = (boxes.feed.pixelTop / (REEL_MASTER_HEIGHT - boxes.feed.pixelHeight)) * 100;
-  const resolution = evaluateReelCoverResolution(state.imageWidth, state.imageHeight);
+  const resolution = evaluateReelCoverResolution(
+    state.imageWidth,
+    state.imageHeight,
+    state.imageDataUrl !== "",
+  );
   const dark = state.darkMode;
   const displayUsername = state.username.trim() || "your.creator";
 
@@ -409,7 +413,7 @@ export default function IgReelCoverCropPreviewer() {
         <div className="rounded-md border bg-background p-3">
           <p className="flex items-center gap-2 text-sm font-medium">
             <span aria-hidden="true" className={cn("size-2 rounded-full", RESOLUTION_DOT[resolution.status])} />
-            {state.imageWidth > 0 && state.imageHeight > 0
+            {state.imageDataUrl !== "" && state.imageWidth > 0 && state.imageHeight > 0
               ? `${state.imageWidth} x ${state.imageHeight}px${state.imageName ? ` - ${state.imageName}` : ""}`
               : "No cover uploaded"}
           </p>
