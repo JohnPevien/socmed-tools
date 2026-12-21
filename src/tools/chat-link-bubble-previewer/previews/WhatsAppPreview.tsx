@@ -85,7 +85,7 @@ export function WhatsAppPreview({ data }: { data: ChatPreviewData }) {
 
         <div className={outgoing ? "flex justify-end" : "flex justify-start"}>
           <div
-            className="relative max-w-[86%] rounded-lg px-2.5 pb-1.5 pt-2 shadow-[0_1px_1px_rgb(0_0_0/0.13)]"
+            className="isolate relative max-w-[86%] rounded-lg px-2.5 pb-1.5 pt-2 shadow-[0_1px_1px_rgb(0_0_0/0.13)]"
             style={{ backgroundColor: bubbleBg, color: bubbleText }}
           >
             <span
