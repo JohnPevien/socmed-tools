@@ -366,13 +366,22 @@ export default function MetaTikTokAdPreviewer() {
   const igPalette = IG_PALETTES[state.theme];
 
   const applyBrand = () => {
+    const hasBrandFields = Boolean(
+      profile.displayName ||
+        profile.handle ||
+        profile.headline ||
+        profile.bio ||
+        profile.website ||
+        profile.location ||
+        profile.avatarDataUrl,
+    );
     setState((prev) => {
       const next = { ...prev };
       if (profile.displayName.trim()) next.advertiserName = profile.displayName.trim();
       const brandHandle = normalizeHandle(profile.handle);
       if (brandHandle) next.handle = brandHandle;
       if (profile.avatarDataUrl) next.avatarDataUrl = profile.avatarDataUrl;
-      if (profile.verified) next.verified = true;
+      if (hasBrandFields) next.verified = profile.verified;
       const site = profile.website
         .trim()
         .replace(/^[a-z][a-z0-9+.-]*:\/\//i, "")
