@@ -152,6 +152,30 @@ describe("computeLinkedInFold", () => {
     });
   });
 
+  it("ignores trailing line breaks instead of counting a phantom line", () => {
+    expect(computeLinkedInFold(`${THREE_LINES}\n`, "desktop", false)).toEqual({
+      visibleText: `${THREE_LINES}\n`,
+      isTruncated: false,
+      foldReason: "none",
+      foldAt: 210,
+      lineLimit: 3,
+    });
+    expect(computeLinkedInFold(`${THREE_LINES}\n\n\n`, "mobile", false).isTruncated).toBe(false);
+    expect(
+      computeLinkedInFold("Line one.\nLine two.\n", "desktop", true).isTruncated,
+    ).toBe(false);
+    expect(computeLinkedInFold("\n\n", "desktop", false).isTruncated).toBe(false);
+  });
+
+  it("still folds real content after trailing line breaks", () => {
+    const result = computeLinkedInFold(`${HOOK_TEXT}\n`, "desktop", false);
+    expect(result.isTruncated).toBe(true);
+    expect(result.foldReason).toBe("line-break");
+    expect(result.visibleText).toBe(
+      "I rewrote our onboarding flow.\nConversion jumped 38% in two weeks.\nHere is the exact checklist we used.",
+    );
+  });
+
   it("tightens the four-line hook to 2 lines with an attachment", () => {
     expect(computeLinkedInFold(HOOK_TEXT, "desktop", true)).toEqual({
       visibleText: "I rewrote our onboarding flow.\nConversion jumped 38% in two weeks.",

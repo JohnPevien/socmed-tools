@@ -61,11 +61,14 @@ export function computeLinkedInFold(
 ): LinkedInFoldResult {
   const foldAt = linkedInCharFoldAt(viewport);
   const lineLimit = linkedInLineLimit(hasAttachment);
-  const lines = text.split("\n");
+  // Trailing line breaks are not visible lines; pasted text often ends with
+  // one, and counting its empty segment would falsely fold the post.
+  const effectiveText = text.replace(/[\r\n]+$/, "");
+  const lines = effectiveText.split("\n");
   // Length of the first `lineLimit` lines (the whole text when it fits).
   const lineVisibleLength = lines.slice(0, lineLimit).join("\n").length;
-  const foldIndex = Math.min(text.length, foldAt, lineVisibleLength);
-  const isTruncated = foldIndex < text.length;
+  const foldIndex = Math.min(effectiveText.length, foldAt, lineVisibleLength);
+  const isTruncated = foldIndex < effectiveText.length;
 
   let foldReason: LinkedInFoldReason = "none";
   if (isTruncated) {
@@ -79,7 +82,7 @@ export function computeLinkedInFold(
   }
 
   return {
-    visibleText: isTruncated ? text.slice(0, foldIndex).trimEnd() : text,
+    visibleText: isTruncated ? effectiveText.slice(0, foldIndex).trimEnd() : text,
     isTruncated,
     foldReason,
     foldAt,
