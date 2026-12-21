@@ -123,6 +123,7 @@ export function ImageDropzone({
   const openPicker = () => inputRef.current?.click();
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       openPicker();
@@ -164,6 +165,10 @@ export function ImageDropzone({
       video.src = url;
       return;
     }
+    if (!file.type.startsWith("image/")) {
+      setError("That file is not an image.");
+      return;
+    }
     setLastWasVideo(false);
     const reader = new FileReader();
     reader.onload = () => {
@@ -184,8 +189,7 @@ export function ImageDropzone({
         });
       };
       img.onerror = () => {
-        revokePreviousVideoObjectUrls();
-        onChange(dataUrl, { width: 0, height: 0, name: file.name, file });
+        setError("That file could not be read as an image.");
       };
       img.src = dataUrl;
     };

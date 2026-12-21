@@ -122,10 +122,11 @@ function SidebarNav({ activeToolId, onNavigate }: SidebarNavProps) {
   );
 }
 
-function BrandMark() {
+function BrandMark({ onClick }: { onClick?: () => void }) {
   return (
     <a
       href="#/"
+      onClick={onClick}
       className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       aria-label="Socmed Tools — home"
     >
@@ -174,7 +175,7 @@ export function AppShell({ children, activeToolId, currentToolName }: AppShellPr
           />
           <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-sidebar text-sidebar-foreground shadow-xl">
             <div className="flex items-center justify-between border-b p-4">
-              <BrandMark />
+              <BrandMark onClick={() => setMobileNavOpen(false)} />
               <Button
                 variant="ghost"
                 size="icon"
