@@ -384,7 +384,7 @@ function TwitchOfflinePreview({ state }: { state: CreatorState }) {
           <div className="absolute left-[3%] top-[3.5%] h-[21%] w-[38%] rounded-md border-2 border-dashed border-cyan-300/90 bg-cyan-300/10">
             <SafeZoneLabel>Offline card covers this area</SafeZoneLabel>
           </div>
-          <div className="absolute inset-[6%] border-2 border-dashed border-cyan-300/60">
+          <div className="absolute inset-[10%] border-2 border-dashed border-cyan-300/60">
             <SafeZoneLabel>Keep key art inside 10% margin</SafeZoneLabel>
           </div>
         </>
@@ -588,7 +588,7 @@ function GitHubSocialPreview({ state }: { state: CreatorState }) {
         {state.showSafeZones ? (
           <div
             className="absolute rounded border-2 border-dashed border-emerald-400/90"
-            style={{ inset: "6.25%" }}
+            style={{ inset: "12.5% 6.25%" }}
           >
             <span className="absolute left-1 top-1 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-emerald-200">
               80px safe margin
