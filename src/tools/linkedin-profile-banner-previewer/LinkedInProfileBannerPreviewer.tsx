@@ -639,6 +639,15 @@ export default function LinkedInProfileBannerPreviewer() {
   };
 
   const handleApplyBrand = () => {
+    const hasBrandFields = Boolean(
+      profile.displayName ||
+        profile.handle ||
+        profile.headline ||
+        profile.bio ||
+        profile.website ||
+        profile.location ||
+        profile.avatarDataUrl,
+    );
     const patch: Partial<LinkedInBannerPreviewerState> = {};
     if (profile.displayName.trim()) patch.fullName = profile.displayName;
     if (profile.headline.trim()) patch.headline = profile.headline;
@@ -646,7 +655,7 @@ export default function LinkedInProfileBannerPreviewer() {
     if (profile.website.trim()) {
       patch.customLinkText = profile.website.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
     }
-    patch.verified = profile.verified;
+    if (hasBrandFields) patch.verified = profile.verified;
     if (profile.avatarDataUrl) {
       patch.headshotDataUrl = profile.avatarDataUrl;
       patch.headshotWidth = 0;
