@@ -611,10 +611,19 @@ export default function YouTubeThumbnailPreviewer() {
     state.abCompare ? `Variant ${variant.id}` : "Your video";
 
   const handleApplyBrand = () => {
+    const hasBrandFields = Boolean(
+      profile.displayName ||
+        profile.handle ||
+        profile.headline ||
+        profile.bio ||
+        profile.website ||
+        profile.location ||
+        profile.avatarDataUrl,
+    );
     setState((prev) => ({
       ...prev,
       channelName: profile.displayName.trim() ? profile.displayName : prev.channelName,
-      verified: profile.verified,
+      verified: hasBrandFields ? profile.verified : prev.verified,
       channelAvatar: profile.avatarDataUrl ? profile.avatarDataUrl : prev.channelAvatar,
     }));
   };
