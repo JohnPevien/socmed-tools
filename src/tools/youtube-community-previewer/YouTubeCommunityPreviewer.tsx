@@ -915,11 +915,20 @@ export default function YouTubeCommunityPreviewer() {
   }, [state.imageSlots.length]);
 
   const handleApplyBrand = () => {
+    const hasBrandFields = Boolean(
+      profile.displayName ||
+        profile.handle ||
+        profile.headline ||
+        profile.bio ||
+        profile.website ||
+        profile.location ||
+        profile.avatarDataUrl,
+    );
     setState((prev) => ({
       ...prev,
       channelName: profile.displayName.trim() ? profile.displayName : prev.channelName,
       channelAvatar: profile.avatarDataUrl || prev.channelAvatar,
-      verified: profile.verified,
+      verified: hasBrandFields ? profile.verified : prev.verified,
     }));
   };
 
