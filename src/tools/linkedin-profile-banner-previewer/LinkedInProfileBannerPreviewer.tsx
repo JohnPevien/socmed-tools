@@ -609,12 +609,17 @@ export default function LinkedInProfileBannerPreviewer() {
   const uid = useId().replace(/:/g, "");
 
   const bannerAudit = useMemo(
-    () => evaluateLinkedInBanner(state.bannerWidth, state.bannerHeight),
-    [state.bannerWidth, state.bannerHeight]
+    () => evaluateLinkedInBanner(state.bannerWidth, state.bannerHeight, state.bannerDataUrl !== ""),
+    [state.bannerWidth, state.bannerHeight, state.bannerDataUrl]
   );
   const headshotAudit = useMemo(
-    () => evaluateLinkedInHeadshot(state.headshotWidth, state.headshotHeight),
-    [state.headshotWidth, state.headshotHeight]
+    () =>
+      evaluateLinkedInHeadshot(
+        state.headshotWidth,
+        state.headshotHeight,
+        state.headshotDataUrl !== "",
+      ),
+    [state.headshotWidth, state.headshotHeight, state.headshotDataUrl]
   );
 
   const tokens = THEME_TOKENS[state.theme];

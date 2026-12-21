@@ -52,9 +52,15 @@ function sanitizeDimension(value: number): number {
  * uploads are flagged low-res and off-ratio uploads are flagged because
  * LinkedIn center-crops them.
  */
-export function evaluateLinkedInBanner(width: number, height: number): LinkedInBannerAudit {
-  const safeWidth = sanitizeDimension(width);
-  const safeHeight = sanitizeDimension(height);
+export function evaluateLinkedInBanner(
+  width: number,
+  height: number,
+  hasImage = true,
+): LinkedInBannerAudit {
+  // Draft/share persistence strips large data URLs but keeps dimensions, so
+  // a missing image must audit as empty, never on its stale dimensions.
+  const safeWidth = hasImage ? sanitizeDimension(width) : 0;
+  const safeHeight = hasImage ? sanitizeDimension(height) : 0;
 
   if (safeWidth === 0 || safeHeight === 0) {
     return {
@@ -128,9 +134,13 @@ export interface LinkedInHeadshotAudit {
 }
 
 /** Audit a headshot against the recommended square 400×400 upload. */
-export function evaluateLinkedInHeadshot(width: number, height: number): LinkedInHeadshotAudit {
-  const safeWidth = sanitizeDimension(width);
-  const safeHeight = sanitizeDimension(height);
+export function evaluateLinkedInHeadshot(
+  width: number,
+  height: number,
+  hasImage = true,
+): LinkedInHeadshotAudit {
+  const safeWidth = hasImage ? sanitizeDimension(width) : 0;
+  const safeHeight = hasImage ? sanitizeDimension(height) : 0;
   const isSquare = safeWidth > 0 && safeWidth === safeHeight;
   const isAtLeastRecommendedSize =
     safeWidth >= LINKEDIN_HEADSHOT_RECOMMENDED_SIZE && safeHeight >= LINKEDIN_HEADSHOT_RECOMMENDED_SIZE;

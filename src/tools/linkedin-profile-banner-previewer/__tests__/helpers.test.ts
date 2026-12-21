@@ -129,6 +129,14 @@ describe("evaluateLinkedInBanner", () => {
     expect(evaluateLinkedInBanner(0, 396).status).toBe("empty");
     expect(evaluateLinkedInBanner(1584, 0).status).toBe("empty");
   });
+
+  it("audits as empty when the image is gone but stale dimensions remain", () => {
+    const audit = evaluateLinkedInBanner(1584, 396, false);
+    expect(audit.status).toBe("empty");
+    expect(audit.isIdeal).toBe(false);
+    expect(audit.width).toBe(0);
+    expect(audit.height).toBe(0);
+  });
 });
 
 describe("evaluateLinkedInHeadshot", () => {
@@ -164,6 +172,16 @@ describe("evaluateLinkedInHeadshot", () => {
 
   it("treats missing dimensions as empty", () => {
     expect(evaluateLinkedInHeadshot(0, 0)).toEqual({
+      width: 0,
+      height: 0,
+      isSquare: false,
+      isAtLeastRecommendedSize: false,
+      issues: ["Upload a headshot — a square 400 × 400 photo stays sharpest."],
+    });
+  });
+
+  it("audits as empty when the image is gone but stale dimensions remain", () => {
+    expect(evaluateLinkedInHeadshot(400, 400, false)).toEqual({
       width: 0,
       height: 0,
       isSquare: false,
