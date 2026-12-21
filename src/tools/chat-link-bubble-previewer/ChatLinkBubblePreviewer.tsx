@@ -101,11 +101,11 @@ export default function ChatLinkBubblePreviewer() {
   );
 
   const domain = formatChatDomain(state.url);
-  const autoMode = determineWhatsAppCardMode(
-    state.previewImageWidth,
-    state.previewImageHeight,
-  );
   const hasImage = Boolean(state.previewImage);
+  const autoMode = determineWhatsAppCardMode(
+    hasImage ? state.previewImageWidth : 0,
+    hasImage ? state.previewImageHeight : 0,
+  );
   const modeLabel = !hasImage
     ? "Text only"
     : state.cardLayout === "large"
@@ -300,9 +300,11 @@ export default function ChatLinkBubblePreviewer() {
           <p className="text-xs text-muted-foreground">
             WhatsApp auto-detect:{" "}
             <span className="font-medium text-foreground">{autoMode}</span>
-            {state.previewImageWidth > 0 && state.previewImageHeight > 0
+            {hasImage && state.previewImageWidth > 0 && state.previewImageHeight > 0
               ? ` · ${state.previewImageWidth} × ${state.previewImageHeight}px`
-              : " · no image uploaded"}
+              : hasImage
+                ? " · dimensions unknown"
+                : " · no image uploaded"}
             . The toolbar Card Layout Style chooses the rendering above.
           </p>
         </div>
