@@ -39,6 +39,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { CharCountBar } from "@/components/shared/CharCountBar";
 import { ImageDropzone } from "@/components/shared/ImageDropzone";
 import { PreviewWorkspace } from "@/components/shared/PreviewWorkspace";
+import type { PdfPageImage } from "./pdf-pages";
 import { useBrandProfile } from "@/lib/brand-context";
 import { useToolState } from "@/lib/use-tool-state";
 import { cn } from "@/lib/utils";
@@ -306,6 +307,7 @@ export default function LinkedInPostPreviewer() {
   const [expanded, setExpanded] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
   const [pagesInput, setPagesInput] = useState(() => String(DEFAULT_STATE.slides.length));
+  const [slideUploadError, setSlideUploadError] = useState<string | null>(null);
 
   const hasAttachment = state.attachmentType !== "none";
   const fold = useMemo(
@@ -414,30 +416,65 @@ export default function LinkedInPostPreviewer() {
     const files = Array.from(event.target.files ?? []);
     event.target.value = "";
     if (files.length === 0) return;
-    const uploaded = await Promise.all(
-      files.map(async (file) => {
+    setSlideUploadError(null);
+    const newSlides: CarouselSlide[] = [];
+    const failures: string[] = [];
+    let rasterizePdf: ((file: File) => Promise<PdfPageImage[]>) | null = null;
+    for (const file of files) {
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+      if (isPdf) {
         try {
-          return { file, dataUrl: await readFileAsDataUrl(file) };
+          rasterizePdf ??= (await import("./pdf-pages")).rasterizePdf;
+          const pages = await rasterizePdf(file);
+          if (pages.length === 0) {
+            failures.push(file.name);
+            continue;
+          }
+          for (const page of pages) {
+            newSlides.push({
+              id: makeSlideId(),
+              kind: "image" as const,
+              title: `${file.name} — page ${page.pageNumber}`,
+              body: "",
+              accent: SLIDE_ACCENTS[0] as string,
+              imageDataUrl: page.dataUrl,
+            });
+          }
         } catch {
-          return { file, dataUrl: "" };
+          failures.push(file.name);
         }
-      }),
-    );
-    const imageSlides: CarouselSlide[] = uploaded
-      .filter((entry) => entry.dataUrl)
-      .map((entry) => ({
-        id: makeSlideId(),
-        kind: "image" as const,
-        title: entry.file.name,
-        body: "",
-        accent: SLIDE_ACCENTS[0] as string,
-        imageDataUrl: entry.dataUrl,
-      }));
-    if (imageSlides.length > 0) {
+      } else if (file.type.startsWith("image/")) {
+        try {
+          const dataUrl = await readFileAsDataUrl(file);
+          if (dataUrl) {
+            newSlides.push({
+              id: makeSlideId(),
+              kind: "image" as const,
+              title: file.name,
+              body: "",
+              accent: SLIDE_ACCENTS[0] as string,
+              imageDataUrl: dataUrl,
+            });
+          } else {
+            failures.push(file.name);
+          }
+        } catch {
+          failures.push(file.name);
+        }
+      } else {
+        failures.push(file.name);
+      }
+    }
+    if (newSlides.length > 0) {
       setState((prev) => ({
         ...prev,
-        slides: appendSlides(prev.slides, imageSlides),
+        slides: appendSlides(prev.slides, newSlides),
       }));
+    }
+    if (failures.length > 0) {
+      setSlideUploadError(
+        `Could not add ${failures.length === 1 ? failures[0] : `${failures.length} files`} — only images and unlocked, uncorrupted PDFs can be added as slides.`,
+      );
     }
   };
 
@@ -760,19 +797,24 @@ export default function LinkedInPostPreviewer() {
             <input
               ref={slideUploadRef}
               type="file"
-              accept="image/*"
+              accept="image/*,application/pdf,.pdf"
               multiple
               className="sr-only"
               aria-hidden="true"
               tabIndex={-1}
               onChange={handleSlideUpload}
             />
+            {slideUploadError ? (
+              <p role="alert" className="text-xs text-destructive">
+                {slideUploadError}
+              </p>
+            ) : null}
           </div>
           {slides.length > 0 ? (
             <div className="space-y-2">{slideEditors}</div>
           ) : (
             <p className="text-xs text-muted-foreground">
-              No slides yet. Add a text slide or upload exported PDF pages as images.
+              No slides yet. Add a text slide, upload slide images, or drop a PDF to render its pages.
             </p>
           )}
         </>
