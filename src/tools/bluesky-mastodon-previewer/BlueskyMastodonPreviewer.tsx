@@ -7,7 +7,6 @@ import {
   EyeOff,
   Globe,
   Heart,
-  Image as ImageIcon,
   Link2,
   Lock,
   MessageCircle,
@@ -38,6 +37,7 @@ import {
   countBlueskyGraphemes,
   countMastodonChars,
   formatPlatformHandle,
+  imagesWithSrc,
   type PreviewPlatform,
 } from "./helpers";
 
@@ -253,17 +253,18 @@ function ImageGrid({
   expandedAltId: string | null;
   onToggleAlt: (imageId: string) => void;
 }) {
-  if (images.length === 0) return null;
+  const visibleImages = imagesWithSrc(images);
+  if (visibleImages.length === 0) return null;
   return (
     <div
       className={cn(
         "mt-3 grid gap-[2px] overflow-hidden rounded-2xl border",
         palette.border,
-        images.length === 1 && "grid-cols-1",
-        images.length >= 2 && "grid-cols-2",
+        visibleImages.length === 1 && "grid-cols-1",
+        visibleImages.length >= 2 && "grid-cols-2",
       )}
     >
-      {images.map((image, index) => {
+      {visibleImages.map((image, index) => {
         const hasAlt = image.altText.trim().length > 0;
         const expanded = expandedAltId === image.id;
         return (
@@ -271,25 +272,18 @@ function ImageGrid({
             key={image.id}
             className={cn(
               "relative overflow-hidden",
-              images.length === 1 && "aspect-[16/10] max-h-80 w-full",
-              images.length === 2 && "aspect-[4/3]",
-              images.length === 3 && index === 0 && "row-span-2 aspect-auto h-full min-h-48",
-              images.length === 3 && index > 0 && "aspect-[4/3]",
-              images.length === 4 && "aspect-square",
+              visibleImages.length === 1 && "aspect-[16/10] max-h-80 w-full",
+              visibleImages.length === 2 && "aspect-[4/3]",
+              visibleImages.length === 3 && index === 0 && "row-span-2 aspect-auto h-full min-h-48",
+              visibleImages.length === 3 && index > 0 && "aspect-[4/3]",
+              visibleImages.length === 4 && "aspect-square",
             )}
           >
-            {image.src ? (
-              <img
-                src={image.src}
-                alt={image.altText}
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-            ) : (
-              <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-[#208bfe]/25 via-[#6364ff]/20 to-slate-400/25 text-slate-500">
-                <ImageIcon aria-hidden="true" className="size-8" />
-                <span className="text-xs font-medium">Image {index + 1} preview</span>
-              </span>
-            )}
+            <img
+              src={image.src}
+              alt={image.altText}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
             {hasAlt ? (
               <button
                 type="button"
@@ -324,11 +318,17 @@ function ImageGrid({
 function QuoteCard({
   state,
   palette,
+  platform,
 }: {
   state: PreviewerState;
   palette: Palette;
+  platform: PreviewPlatform;
 }) {
-  const handle = formatPlatformHandle(state.quoteHandle, "bluesky");
+  const handle = formatPlatformHandle(
+    state.quoteHandle,
+    platform,
+    platform === "mastodon" ? state.mastodonInstance : state.blueskyDomain,
+  );
   return (
     <div className={cn("mt-3 rounded-2xl border p-3", palette.border)}>
       <div className="flex items-start gap-2">
@@ -336,7 +336,9 @@ function QuoteCard({
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-baseline gap-x-1.5 text-[15px] leading-tight">
             <span className={cn("font-bold", palette.text)}>{state.quoteAuthorName}</span>
-            <span className={cn("truncate text-sm", palette.muted)}>@{handle}</span>
+            <span className={cn("truncate text-sm", palette.muted)}>
+              {platform === "mastodon" ? handle : `@${handle}`}
+            </span>
             <span className={cn("text-sm", palette.muted)}>· {state.quoteTimestamp}</span>
           </p>
           <p className={cn("mt-1 text-[15px] leading-snug", palette.text)}>
@@ -433,7 +435,7 @@ function BlueskyCard({
             <RichText text={state.text} accentClass={palette.accent} />
           </p>
           <ImageGrid images={state.images} palette={palette} expandedAltId={expandedAltId} onToggleAlt={onToggleAlt} />
-          {state.embedMode === "quote" ? <QuoteCard state={state} palette={palette} /> : null}
+          {state.embedMode === "quote" ? <QuoteCard state={state} palette={palette} platform="bluesky" /> : null}
           {state.embedMode === "link" ? <LinkCard state={state} palette={palette} /> : null}
           <div className="mt-3 flex items-center justify-between pr-2">
             <span className={actionClass}>
@@ -536,7 +538,7 @@ function MastodonCard({
                 <RichText text={state.text} accentClass={palette.accent} />
               </p>
               <ImageGrid images={state.images} palette={palette} expandedAltId={expandedAltId} onToggleAlt={onToggleAlt} />
-              {state.embedMode === "quote" ? <QuoteCard state={state} palette={palette} /> : null}
+              {state.embedMode === "quote" ? <QuoteCard state={state} palette={palette} platform="mastodon" /> : null}
               {state.embedMode === "link" ? <LinkCard state={state} palette={palette} /> : null}
             </>
           ) : null}

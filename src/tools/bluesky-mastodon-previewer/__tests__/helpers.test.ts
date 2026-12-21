@@ -4,6 +4,7 @@ import {
   countBlueskyGraphemes,
   countMastodonChars,
   formatPlatformHandle,
+  imagesWithSrc,
 } from "../helpers";
 
 describe("countBlueskyGraphemes", () => {
@@ -117,5 +118,19 @@ describe("formatPlatformHandle", () => {
     expect(formatPlatformHandle("alice", "Mastodon")).toBe("@alice@mastodon.social");
     expect(formatPlatformHandle("", "mastodon")).toBe("");
     expect(formatPlatformHandle("", "bluesky")).toBe("");
+  });
+});
+
+describe("imagesWithSrc", () => {
+  it("drops empty image slots and keeps loaded images in order", () => {
+    const images = [
+      { id: "a", src: "", altText: "" },
+      { id: "b", src: "data:image/png;base64,AAA", altText: "Bee" },
+      { id: "c", src: "", altText: "placeholder alt" },
+      { id: "d", src: "data:image/png;base64,BBB", altText: "" },
+    ];
+    expect(imagesWithSrc(images).map((image) => image.id)).toEqual(["b", "d"]);
+    expect(imagesWithSrc([])).toEqual([]);
+    expect(imagesWithSrc([{ id: "x", src: "", altText: "" }])).toEqual([]);
   });
 });

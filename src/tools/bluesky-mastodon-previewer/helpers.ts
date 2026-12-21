@@ -11,6 +11,11 @@ export interface AltTextAudit {
   missingCount: number;
 }
 
+/** Images that have a source to render; empty slots are editor placeholders, not post content. */
+export function imagesWithSrc<T extends { src: string }>(images: readonly T[]): T[] {
+  return images.filter((image) => image.src.length > 0);
+}
+
 export const BLUESKY_MAX_GRAPHEMES = 300;
 export const MASTODON_MAX_CHARS = 500;
 export const MASTODON_URL_CHAR_COUNT = 23;
