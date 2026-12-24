@@ -77,12 +77,6 @@ export const PLATFORM_PRESETS: PlatformPreset[] = [
   preset("print-flyer-qr", "Print / Flyer QR", "print-qr", "qr-code"),
 ];
 
-/**
- * Trim a UTM value. When `normalizeSlug` is true, also lowercase it and
- * convert runs of whitespace to single hyphens so `Instagram` and
- * `instagram` (or `Spring Sale` and `spring-sale`) collapse to one slug
- * in GA4 instead of fragmenting into separate dimensions.
- */
 export function normalizeUtmValue(value: string, normalizeSlug: boolean): string {
   const trimmed = value.trim();
   if (!normalizeSlug) return trimmed;
@@ -106,12 +100,6 @@ function parseHttpUrl(raw: string): { url: URL | null; error: string | null } {
   return { url: parsed, error: null };
 }
 
-/**
- * Build a full UTM URL from a base URL and UTM field values. Existing
- * non-UTM query params and the `#hash` fragment on the base URL are
- * preserved; non-empty normalized UTM values overwrite any UTM params
- * already present, and empty UTM fields remove them.
- */
 export function buildUtmUrl(input: UtmInput): BuildUtmResult {
   const { url, error } = parseHttpUrl(input.baseUrl);
   if (!url || error) {
@@ -131,10 +119,6 @@ export function buildUtmUrl(input: UtmInput): BuildUtmResult {
   return { url: url.toString(), error: null, params };
 }
 
-/**
- * Decode an existing UTM URL into its base URL (UTM params stripped,
- * other query params and hash preserved) and its five UTM fields.
- */
 export function parseUtmUrl(rawUrl: string): ParsedUtmUrl {
   const empty: ParsedUtmUrl = {
     baseUrl: "",
@@ -184,11 +168,6 @@ function relativeLuminance([r, g, b]: [number, number, number]): number {
   return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
 }
 
-/**
- * WCAG contrast ratio between two hex colors (`#rgb`, `#rrggbb`, or
- * `#rrggbbaa`), rounded to two decimals. `#000000` vs `#ffffff` is 21.
- * Invalid input returns 1 (no contrast).
- */
 export function computeHexContrastRatio(fgHex: string, bgHex: string): number {
   const fg = hexToRgb(fgHex);
   const bg = hexToRgb(bgHex);
