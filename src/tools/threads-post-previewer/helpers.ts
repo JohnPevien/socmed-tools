@@ -5,23 +5,11 @@ export interface ThreadsToken {
   value: string;
 }
 
-/**
- * Count characters the way Threads enforces its limit: by Unicode code
- * point, so an emoji outside the BMP counts once instead of twice.
- */
 export function countThreadsCharacters(text: string): number {
   if (!text) return 0;
   return Array.from(text).length;
 }
 
-/**
- * Split post text into plain-text, `@mention`, and `#topic` tokens.
- *
- * A mention/topic is only recognized at the start of the text or after
- * whitespace, so addresses like `a@b.com` stay plain text. Trailing
- * periods are not part of a mention (`@bob.` keeps the dot as text).
- * The result is meant to be rendered as React nodes — never as HTML.
- */
 export function tokenizeThreadsText(text: string): ThreadsToken[] {
   if (!text) return [];
 
@@ -66,7 +54,6 @@ export function tokenizeThreadsText(text: string): ThreadsToken[] {
   return tokens;
 }
 
-/** Clamp a carousel slide index into `[0, total - 1]` (0 when empty). */
 export function clampCarouselIndex(index: number, total: number): number {
   if (!Number.isFinite(total) || Math.floor(total) < 1) return 0;
   const maxIndex = Math.floor(total) - 1;
@@ -74,11 +61,6 @@ export function clampCarouselIndex(index: number, total: number): number {
   return Math.min(maxIndex, Math.max(0, Math.floor(index)));
 }
 
-/**
- * Format an engagement count Threads-style: `999`, `1K`, `1.5K`,
- * `999.9K`, `1M`, `2.5M`, `1.2B`. Values truncate toward zero to one
- * decimal place; non-finite and non-positive inputs become `"0"`.
- */
 export function formatThreadsCount(n: number): string {
   if (!Number.isFinite(n) || n <= 0) return "0";
   const value = Math.floor(n);
