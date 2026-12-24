@@ -223,7 +223,6 @@ const LINK_BLUE = "#1877f2";
 
 let photoIdCounter = 0;
 
-/** Unique photo id: UUID when available, otherwise a monotonic counter. */
 function nextPhotoId(prefix: string): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return `${prefix}-${crypto.randomUUID()}`;
@@ -234,7 +233,6 @@ function nextPhotoId(prefix: string): string {
 
 const CAPTION_TOKEN_RE = /(#[^\s#]+|https?:\/\/[^\s]+|www\.[^\s]+)/g;
 
-/** Render caption text with hashtags and links as blue tokens (no HTML injection). */
 function renderCaptionTokens(text: string) {
   const parts = text.split(CAPTION_TOKEN_RE);
   return parts.map((part, index) => {

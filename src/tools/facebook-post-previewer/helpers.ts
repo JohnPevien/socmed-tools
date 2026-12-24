@@ -1,20 +1,11 @@
 export type AttachmentType = "none" | "photos" | "link-card";
 
-/**
- * Parse an engagement count entered as free text. Commas are stripped so
- * grouped values like "1,000" parse as 1000; empty and non-finite input
- * ("abc", "Infinity") parses to 0.
- */
 export function parseEngagementCount(value: string): number {
   const raw = typeof value === "string" ? value : value == null ? "" : String(value);
   const parsed = Number(raw.replace(/,/g, "").trim());
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-/**
- * Render an engagement count in Facebook's compact style ("1.2K").
- * Zero, negative, and invalid input render as "0".
- */
 export function formatEngagementCount(value: string): string {
   const parsed = parseEngagementCount(value);
   if (parsed <= 0) return "0";
@@ -30,10 +21,6 @@ export interface FacebookCaptionSplit {
   isTruncated: boolean;
 }
 
-/**
- * Split post text at Facebook's "See more" fold point. Text at or under
- * `foldAt` stays fully visible; longer text is cut exactly at `foldAt`.
- */
 export function splitFacebookCaption(text: string, foldAt: number): FacebookCaptionSplit {
   if (foldAt <= 0) {
     return { visible: "", hidden: text, isTruncated: text.length > 0 };
@@ -56,11 +43,6 @@ export interface CollageSummary {
   layout: CollageLayout;
 }
 
-/**
- * Summarize how a photo set renders in Facebook's collage grid: up to five
- * tiles are shown (2 top + 3 bottom for five or more) and any remaining
- * photos collapse into the `+N` overflow counter on the fifth tile.
- */
 export function getCollageSummary(photoCount: number): CollageSummary {
   const count = Number.isFinite(photoCount) ? Math.max(0, Math.floor(photoCount)) : 0;
   if (count === 0) {
@@ -81,11 +63,6 @@ export function getCollageSummary(photoCount: number): CollageSummary {
   return { visibleCount: 5, overflowCount: count - 5, layout: "five-plus" };
 }
 
-/**
- * Facebook only offers colored status backgrounds for short text-only
- * posts: no photo or link attachment, some non-whitespace text, and a
- * total length of at most 130 characters.
- */
 export function isEligibleForColoredBackground(
   text: string,
   attachmentType: AttachmentType | string,
@@ -93,10 +70,6 @@ export function isEligibleForColoredBackground(
   return attachmentType === "none" && text.trim().length > 0 && text.length <= 130;
 }
 
-/**
- * Format a URL (or bare host) for the small uppercase domain label on a
- * Facebook link card: scheme, `www.` prefix, port, and path are removed.
- */
 export function formatDomainLabel(url: string): string {
   const trimmed = url.trim();
   if (!trimmed) return "";
