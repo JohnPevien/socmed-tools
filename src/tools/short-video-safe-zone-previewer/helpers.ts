@@ -44,11 +44,6 @@ function buildInsets(raw: RawInsets): SafeZoneInsets {
   };
 }
 
-/**
- * Danger-zone insets on a 1080x1920 reference frame. `universal` takes the
- * maximum inset on every edge across TikTok, Reels, and Shorts, so content
- * inside the universal safe zone stays clear of every platform's UI.
- */
 export function getSafeZoneInsets(platform: SafeZonePlatform): SafeZoneInsets {
   if (platform === "universal") {
     const all = Object.values(PER_PLATFORM);
@@ -73,7 +68,6 @@ export interface VerticalMediaEvaluation {
   label: string;
 }
 
-/** Checks whether media matches the 9:16 vertical aspect and 1080x1920 size. */
 export function evaluateVerticalMedia(width: number, height: number): VerticalMediaEvaluation {
   const safeWidth = Number.isFinite(width) && width > 0 ? width : 0;
   const safeHeight = Number.isFinite(height) && height > 0 ? height : 0;
