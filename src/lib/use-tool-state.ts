@@ -211,15 +211,30 @@ export function useToolState<T extends Record<string, unknown>>(
   const [initial] = useState<Hydration<T>>(() => hydrate(toolId, defaultState));
   const [state, setState] = useState<T>(initial.merged);
   const dirtyRef = useRef(false);
+  const pendingSaveRef = useRef<{ toolId: string; state: T } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      const pending = pendingSaveRef.current;
+      if (!pending) return;
+      pendingSaveRef.current = null;
+      saveLocalDraft(
+        `socmed:draft:${pending.toolId}`,
+        stripLargeMediaForStorage(pending.state) as T,
+      );
+    };
+  }, []);
 
   useEffect(() => {
     if (initial.fromShare && !dirtyRef.current) return;
     const timer = window.setTimeout(() => {
+      pendingSaveRef.current = null;
       saveLocalDraft(
         `socmed:draft:${toolId}`,
         stripLargeMediaForStorage(state) as T,
       );
     }, 300);
+    pendingSaveRef.current = { toolId, state };
     return () => window.clearTimeout(timer);
   }, [state, toolId, initial.fromShare]);
 

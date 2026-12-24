@@ -213,8 +213,8 @@ export function saveBrandProfile(profile: BrandProfile): void {
       const blob = await dataUrlToBlob(avatarDataUrl);
       if (blob) {
         await saveBlob(BRAND_AVATAR_BLOB_KEY, blob);
-        return;
       }
+      return;
     }
     // Empty avatar, or a small/non-empty avatar stored directly in
     // localStorage: clear any stale IndexedDB blob so an old large

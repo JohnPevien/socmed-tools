@@ -58,7 +58,13 @@ export function encodeShareState<T>(
   state: T,
   maxLength?: number,
 ): { encoded: string | null; truncated: boolean } {
-  const { value, strippedMedia } = sanitizeForShare(state);
+  let value: T;
+  let strippedMedia: boolean;
+  try {
+    ({ value, strippedMedia } = sanitizeForShare(state));
+  } catch {
+    return { encoded: null, truncated: true };
+  }
   let json: string | undefined;
   try {
     json = JSON.stringify(value);

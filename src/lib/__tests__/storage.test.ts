@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  BRAND_AVATAR_BLOB_KEY,
   clearLocalDraft,
   DEFAULT_BRAND_PROFILE,
   loadBrandProfile,
@@ -111,5 +112,72 @@ describe("brand profile storage", () => {
     expect(loaded.headline).toBe("Maker of things");
     expect(loaded.verified).toBe(true);
     expect(loaded.avatarDataUrl).toBe("data:image/png;base64,iVBORw0KGgo=");
+  });
+
+  it("keeps the stored avatar when a large avatar conversion fails", async () => {
+    const blobs = new Map<string, Blob>();
+    const makeRequest = <T,>(result: T) => {
+      const request: Record<string, unknown> = {
+        result,
+        error: null,
+        onsuccess: null,
+        onerror: null,
+        onblocked: null,
+        onupgradeneeded: null,
+      };
+      queueMicrotask(() => {
+        (request.onsuccess as (() => void) | null)?.();
+      });
+      return request;
+    };
+    const objectStore = {
+      put: (value: Blob, key: string) => {
+        blobs.set(key, value);
+        return makeRequest(undefined);
+      },
+      get: (key: string) => makeRequest(blobs.get(key)),
+      delete: (key: string) => {
+        blobs.delete(key);
+        return makeRequest(undefined);
+      },
+      getAllKeys: () => makeRequest([...blobs.keys()]),
+    };
+    const db = {
+      objectStoreNames: { contains: () => true },
+      createObjectStore: () => objectStore,
+      transaction: () => ({ objectStore: () => objectStore }),
+      close: () => undefined,
+    };
+    vi.stubGlobal("indexedDB", { open: () => makeRequest(db) });
+
+    const fetchMock = vi.fn(async () => ({
+      blob: async () => new Blob(["old avatar"]),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const largeOld = `data:image/png;base64,${"A".repeat(160_000)}`;
+    saveBrandProfile({
+      ...DEFAULT_BRAND_PROFILE,
+      displayName: "Old",
+      avatarDataUrl: largeOld,
+    });
+    await vi.waitFor(() => {
+      expect(blobs.has(BRAND_AVATAR_BLOB_KEY)).toBe(true);
+    });
+
+    fetchMock.mockRejectedValue(new Error("read failed"));
+    const largeNew = `data:image/png;base64,${"B".repeat(160_000)}`;
+    saveBrandProfile({
+      ...DEFAULT_BRAND_PROFILE,
+      displayName: "New",
+      avatarDataUrl: largeNew,
+    });
+    for (let i = 0; i < 10; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+
+    const kept = blobs.get(BRAND_AVATAR_BLOB_KEY);
+    expect(kept).toBeDefined();
+    expect(await kept?.text()).toBe("old avatar");
   });
 });

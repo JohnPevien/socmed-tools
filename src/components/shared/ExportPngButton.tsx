@@ -41,6 +41,7 @@ export function ExportPngButton({
   }, []);
 
   const handleExport = async () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     const element = targetRef.current;
     if (!element) {
       setStatus("error");

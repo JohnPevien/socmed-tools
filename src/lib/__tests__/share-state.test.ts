@@ -76,6 +76,22 @@ describe("media stripping", () => {
   });
 });
 
+describe("encodeShareState safety", () => {
+  it("returns truncated with null encoded for cyclic state instead of throwing", () => {
+    const cyclic: Record<string, unknown> = { title: "loop" };
+    cyclic.self = cyclic;
+    expect(() => encodeShareState(cyclic)).not.toThrow();
+    expect(encodeShareState(cyclic)).toEqual({ encoded: null, truncated: true });
+
+    const cyclicArray: unknown[] = [];
+    cyclicArray.push(cyclicArray);
+    expect(encodeShareState({ items: cyclicArray })).toEqual({
+      encoded: null,
+      truncated: true,
+    });
+  });
+});
+
 describe("decodeShareState safety", () => {
   it("returns null for malformed or corrupt input instead of throwing", () => {
     expect(decodeShareState("!!!not-valid!!!")).toBeNull();

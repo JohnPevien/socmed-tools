@@ -31,6 +31,7 @@ interface Dimensions {
   width: number;
   height: number;
   name: string;
+  source?: string;
 }
 
 function looksLikeVideoValue(value: string): boolean {
@@ -55,7 +56,8 @@ export function ImageDropzone({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [dimensions, setDimensions] = useState<Dimensions | null>(null);
-  const [lastWasVideo, setLastWasVideo] = useState(false);
+  const [videoValue, setVideoValue] = useState<string | null>(null);
+  const selectionRef = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const videoObjectUrlsRef = useRef<Set<string>>(new Set());
 
@@ -79,6 +81,7 @@ export function ImageDropzone({
   useEffect(() => {
     const urls = videoObjectUrlsRef.current;
     return () => {
+      selectionRef.current += 1;
       for (const url of urls) {
         URL.revokeObjectURL(url);
       }
@@ -89,13 +92,18 @@ export function ImageDropzone({
   const resolvedAccept =
     accept ?? (allowVideo ? "image/*,video/*" : "image/*");
   const hasValue = Boolean(value);
-  const showVideo = Boolean(value) && (lastWasVideo || looksLikeVideoValue(value ?? ""));
+  const showVideo =
+    Boolean(value) && (value === videoValue || looksLikeVideoValue(value ?? ""));
 
   // Read natural dimensions when an image value appears from outside
   // (e.g. a saved draft, share link, or brand preset).
   useEffect(() => {
-    if (!value || showVideo) {
+    if (!value) {
       setDimensions(null);
+      return;
+    }
+    if (showVideo) {
+      setDimensions((prev) => (prev?.source === value ? prev : null));
       return;
     }
     let cancelled = false;
@@ -106,6 +114,7 @@ export function ImageDropzone({
           width: img.naturalWidth,
           height: img.naturalHeight,
           name: prev?.name ?? "image",
+          source: value,
         }));
       }
     };
@@ -132,6 +141,8 @@ export function ImageDropzone({
 
   const handleFile = (file: File) => {
     setError(null);
+    selectionRef.current += 1;
+    const selection = selectionRef.current;
     const isVideo = file.type.startsWith("video/");
     if (isVideo && !allowVideo) {
       setError("Video files are not accepted here.");
@@ -140,15 +151,17 @@ export function ImageDropzone({
     if (isVideo) {
       const url = URL.createObjectURL(file);
       videoObjectUrlsRef.current.add(url);
-      setLastWasVideo(true);
       const video = document.createElement("video");
       video.preload = "metadata";
       video.onloadedmetadata = () => {
+        if (selection !== selectionRef.current) return;
         revokePreviousVideoObjectUrls(url);
+        setVideoValue(url);
         setDimensions({
           width: video.videoWidth,
           height: video.videoHeight,
           name: file.name,
+          source: url,
         });
         onChange(url, {
           width: video.videoWidth,
@@ -158,8 +171,9 @@ export function ImageDropzone({
         });
       };
       video.onerror = () => {
+        if (selection !== selectionRef.current) return;
         revokePreviousVideoObjectUrls(url);
-        setLastWasVideo(true);
+        setVideoValue(url);
         onChange(url, { width: 0, height: 0, name: file.name, file });
       };
       video.src = url;
@@ -169,9 +183,9 @@ export function ImageDropzone({
       setError("That file is not an image.");
       return;
     }
-    setLastWasVideo(false);
     const reader = new FileReader();
     reader.onload = () => {
+      if (selection !== selectionRef.current) return;
       const dataUrl = typeof reader.result === "string" ? reader.result : "";
       if (!dataUrl) {
         setError("Could not read that file.");
@@ -179,8 +193,14 @@ export function ImageDropzone({
       }
       const img = new Image();
       img.onload = () => {
+        if (selection !== selectionRef.current) return;
         revokePreviousVideoObjectUrls();
-        setDimensions({ width: img.naturalWidth, height: img.naturalHeight, name: file.name });
+        setDimensions({
+          width: img.naturalWidth,
+          height: img.naturalHeight,
+          name: file.name,
+          source: dataUrl,
+        });
         onChange(dataUrl, {
           width: img.naturalWidth,
           height: img.naturalHeight,
@@ -189,11 +209,15 @@ export function ImageDropzone({
         });
       };
       img.onerror = () => {
+        if (selection !== selectionRef.current) return;
         setError("That file could not be read as an image.");
       };
       img.src = dataUrl;
     };
-    reader.onerror = () => setError("Could not read that file.");
+    reader.onerror = () => {
+      if (selection !== selectionRef.current) return;
+      setError("Could not read that file.");
+    };
     reader.readAsDataURL(file);
   };
 
@@ -211,9 +235,10 @@ export function ImageDropzone({
   };
 
   const handleClear = () => {
+    selectionRef.current += 1;
     revokeAllVideoObjectUrls();
     setDimensions(null);
-    setLastWasVideo(false);
+    setVideoValue(null);
     setError(null);
     onChange(null);
   };
