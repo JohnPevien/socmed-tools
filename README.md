@@ -1,54 +1,41 @@
-# React + TypeScript + Vite
+# Social media tools
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Two kinds of tools live here:
 
-Currently, two official plugins are available:
+| | Web tools | Local tools |
+|---|---|---|
+| Where | The React app in `src/` | `scripts/` and `guides/`, run by a coding agent on your machine |
+| What | Browser tools for social posts | Post images and carousels from a script; posts and a short video script from a YouTube link |
+| Needs | A browser | A clone of this repository and the programs below |
+| Accounts and keys | None. No server, no database | Your own coding agent. No other API key today; a tool that needs one will use yours, never a shared one |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Local tools
 
-## Expanding the ESLint configuration
+Install [Node](https://nodejs.org) 22 or later, [pnpm](https://pnpm.io), [uv](https://docs.astral.sh/uv/getting-started/installation/) (for YouTube) and Chrome (for images). Then:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```sh
+git clone https://github.com/JohnPevien/socmed-tools.git
+cd socmed-tools
+pnpm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open the folder in a coding agent that reads `AGENTS.md`, such as Claude Code or Codex, and ask:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- **Images:** paste a post script and say "make this a carousel".
+- **YouTube:** paste a link and say "turn this into posts".
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+The agent creates `brands/<brand>/` for your brand details and finished posts. Git ignores that folder, so it stays on your machine.
+
+YouTube transcripts come from the video's captions, which is free and takes seconds. A video without captions is transcribed on your machine with Whisper, also free; the first time downloads a model of about 1.6 GB. Post about a video in your own words and credit its channel.
+
+## Web tools
+
+```sh
+pnpm dev
+```
+
+## Tests
+
+```sh
+node --test scripts/*.test.mjs
 ```
