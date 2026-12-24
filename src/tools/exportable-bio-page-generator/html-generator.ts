@@ -1,13 +1,3 @@
-/**
- * Pure helpers for the exportable bio page generator.
- *
- * Security contract: every user-controlled string that lands in the
- * generated standalone `index.html` is HTML-escaped, every href passes
- * through `sanitizeHref` (http:, https:, mailto: only), every color is
- * validated as a hex value before it reaches inline CSS, and the avatar
- * is only embedded when it is an image data URL or an http(s) URL.
- */
-
 export type ButtonRadius = "Sharp" | "Rounded" | "Pill";
 export type ButtonStyle = "Solid" | "Outline" | "Soft Shadow";
 export type ViewportMode = "mobile" | "desktop";
@@ -148,7 +138,6 @@ export const SOCIAL_PLATFORM_DEFS: SocialPlatformDef[] = [
   { key: "email", label: "Email", placeholder: "you@example.com" },
 ];
 
-/** Inline SVG inner markup (24x24) for each social platform, used in the export. */
 export const SOCIAL_SVG_INNER: Record<SocialKey, string> = {
   x: '<path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.24l-4.89-6.4L6.47 22H3.34l7.24-8.28L2.8 2h6.4l4.42 5.85L18.9 2zm-1.1 18.13h1.73L7.36 3.77H5.53l12.27 16.36z"/>',
   instagram:
@@ -238,11 +227,6 @@ export const DEFAULT_STATE: BioPageState = {
   })),
 };
 
-/* ------------------------------------------------------------------ */
-/* Escaping and URL sanitization                                       */
-/* ------------------------------------------------------------------ */
-
-/** Escape a string for safe interpolation into HTML text or attributes. */
 export function escapeHtml(str: string): string {
   return str
     .replace(/&/g, "&amp;")
@@ -254,21 +238,10 @@ export function escapeHtml(str: string): string {
 
 const ALLOWED_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
 
-/**
- * Validate and normalize a user-supplied href.
- *
- * Only `http:`, `https:`, and `mailto:` are allowed. Bare domains such
- * as `example.com` or `example.com/path` are normalized to `https://…`,
- * a bare email address becomes `mailto:…`, and protocol-relative
- * `//example.com` becomes `https://example.com`. Anything else —
- * `javascript:`, `vbscript:`, `data:`, `blob:`, whitespace/control
- * smuggling, relative paths, or non-domain text — returns `null`.
- */
 export function sanitizeHref(url: string): string | null {
   if (typeof url !== "string") return null;
   const trimmed = url.trim();
   if (!trimmed) return null;
-  // Reject embedded whitespace/control characters anywhere (smuggled schemes).
   const hasWhitespaceOrControl = [...trimmed].some((ch) => {
     const code = ch.charCodeAt(0);
     return /\s/.test(ch) || code < 32 || code === 127;
@@ -299,12 +272,10 @@ export function sanitizeHref(url: string): string | null {
     }
   }
 
-  // Bare email address -> mailto:
   if (/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(trimmed)) {
     return `mailto:${trimmed}`;
   }
 
-  // Bare domain (optionally with path/query/hash) -> https://…
   if (/^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(trimmed) || /^localhost(:\d+)?([/?#].*)?$/i.test(trimmed)) {
     try {
       const parsed = new URL(`https://${trimmed}`);
@@ -319,7 +290,6 @@ export function sanitizeHref(url: string): string | null {
 
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 
-/** Return `value` only when it is a safe hex color, else the fallback. */
 export function safeColor(value: unknown, fallback: string): string {
   return typeof value === "string" && HEX_COLOR_RE.test(value.trim())
     ? value.trim()
@@ -335,7 +305,6 @@ export interface ResolvedBioColors {
   borderColor: string;
 }
 
-/** Resolve theme + custom overrides into CSS-safe colors. */
 export function resolveBioColors(state: BioPageState): ResolvedBioColors {
   const theme = getBioTheme(typeof state.themeId === "string" ? state.themeId : "");
   return {
@@ -348,11 +317,6 @@ export function resolveBioColors(state: BioPageState): ResolvedBioColors {
   };
 }
 
-/**
- * Return the avatar src when it is safe to embed: an `data:image/…`
- * URL or an http(s) URL. Everything else (including `data:text/html`
- * and `javascript:`) returns `""`.
- */
 export function resolveAvatarSrc(state: BioPageState): string {
   const raw = typeof state.avatarDataUrl === "string" ? state.avatarDataUrl.trim() : "";
   if (!raw) return "";
@@ -367,20 +331,14 @@ export function resolveAvatarSrc(state: BioPageState): string {
   return "";
 }
 
-/** Normalize a handle for display: trimmed, with a single leading `@`. */
 export function formatHandle(handle: string): string {
   const trimmed = handle.trim().replace(/^@+/, "");
   return trimmed ? `@${trimmed}` : "";
 }
 
-/** Exact UTF-8 byte length of a string (0 for empty input). */
 export function estimateByteSize(str: string): number {
   return new TextEncoder().encode(str).length;
 }
-
-/* ------------------------------------------------------------------ */
-/* Standalone HTML generation                                          */
-/* ------------------------------------------------------------------ */
 
 function text(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -462,12 +420,6 @@ function linkAttrs(link: { href: string; external: boolean }): string {
     : `href="${href}"`;
 }
 
-/**
- * Produce a complete, self-contained `index.html` for the bio page:
- * inline CSS, inline SVG social icons, Open Graph meta tags, escaped
- * content everywhere, safe links only, and only enabled valid links.
- * Zero external dependencies — no scripts, no webfonts, no requests.
- */
 export function generateStandaloneBioHtml(state: BioPageState): string {
   const colors = resolveBioColors(state);
   const radius = resolveRadius(state);

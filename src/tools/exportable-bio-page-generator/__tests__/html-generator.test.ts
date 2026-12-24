@@ -236,7 +236,6 @@ describe("generateStandaloneBioHtml escaping", () => {
     );
     expect(html).not.toContain("<script");
     expect(html).not.toContain("red}</style>");
-    // Falls back to the Minimal Light preset background.
     expect(html).toContain("background:#f7f7f4");
   });
 });
