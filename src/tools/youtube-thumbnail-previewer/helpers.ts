@@ -1,11 +1,5 @@
-/**
- * Pure helpers for the YouTube thumbnail & title previewer.
- * No DOM/React access — everything here is literal and unit-tested.
- */
-
 export type YouTubeSurface = "home" | "sidebar" | "mobile" | "search";
 
-/** Approximate character budgets before each surface truncates a title. */
 export const YOUTUBE_SURFACE_TITLE_LIMITS: Record<YouTubeSurface, number> = {
   home: 65,
   sidebar: 50,
@@ -13,13 +7,8 @@ export const YOUTUBE_SURFACE_TITLE_LIMITS: Record<YouTubeSurface, number> = {
   search: 70,
 };
 
-/** YouTube's own title limit for uploaded videos. */
 export const YOUTUBE_TITLE_MAX_CHARS = 100;
 
-/**
- * Titles longer than this are at risk on mobile/sidebar even when they fit
- * the upload limit, so the studio warns well before the hard cap.
- */
 export const YOUTUBE_TITLE_TRUNCATION_WARNING_CHARS = 60;
 
 export const YOUTUBE_THUMBNAIL_IDEAL_WIDTH = 1280;
@@ -33,10 +22,6 @@ export interface TruncatedYouTubeTitle {
   limit: number;
 }
 
-/**
- * Truncate a title the way a given surface would, appending "...".
- * Titles at or under the surface budget come back untouched.
- */
 export function truncateYouTubeTitle(
   title: string,
   surface: YouTubeSurface,
@@ -57,15 +42,10 @@ export interface YouTubeThumbnailEvaluation {
   isSixteenByNine: boolean;
   meetsMinimumWidth: boolean;
   withinSizeLimit: boolean;
-  /** "ideal" = 1280x720; "acceptable" = usable but not ideal; "needs-work" = fix before upload. */
   status: "ideal" | "acceptable" | "needs-work";
   issues: string[];
 }
 
-/**
- * Audit thumbnail dimensions/size against YouTube's requirements:
- * 1280x720 ideal, at least 640px wide, 16:9 ratio, at most 2 MB.
- */
 export function evaluateYouTubeThumbnail(
   width: number,
   height: number,
@@ -74,8 +54,6 @@ export function evaluateYouTubeThumbnail(
 ): YouTubeThumbnailEvaluation {
   const issues: string[] = [];
 
-  // Draft/share persistence strips large thumbnail data URLs but keeps the
-  // dimensions, so a missing image must never audit on its stale numbers.
   const hasDimensions = hasImage && width > 0 && height > 0;
   if (!hasImage) {
     issues.push("No thumbnail uploaded — upload an image to audit it.");
@@ -141,10 +119,6 @@ function formatMegabytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-/**
- * Normalize a free-form duration ("12:34", "1:02:03", "12:5", "90") into the
- * badge YouTube renders (m:ss or h:mm:ss). Returns "" for unparseable input.
- */
 export function normalizeDurationBadge(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return "";
