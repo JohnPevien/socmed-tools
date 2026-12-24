@@ -73,10 +73,6 @@ function isValidCodePoint(code: number): boolean {
   return Number.isInteger(code) && code >= 0 && code <= 0x10ffff;
 }
 
-/**
- * Decode basic HTML entities in a single pass, so `&amp;lt;` becomes
- * `&lt;` (not `<`). Unknown or invalid entities are left untouched.
- */
 export function decodeHtmlEntities(value: string): string {
   return value.replace(
     /&(#x[0-9a-fA-F]+|#X[0-9a-fA-F]+|#\d+|[A-Za-z][A-Za-z0-9]+);/g,
@@ -94,7 +90,6 @@ export function decodeHtmlEntities(value: string): string {
   );
 }
 
-/** Escape a value for safe inclusion inside a double-quoted HTML attribute. */
 export function escapeHtmlAttribute(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -103,11 +98,6 @@ export function escapeHtmlAttribute(value: string): string {
     .replace(/>/g, "&gt;");
 }
 
-/**
- * Extract the display domain for a URL: lowercased hostname with any
- * leading `www.` removed. Handles scheme-less input such as
- * `example.com/blog`. Returns "" when no domain can be found.
- */
 export function extractDomain(url: string): string {
   const trimmed = url.trim();
   if (!trimmed) return "";
@@ -122,14 +112,12 @@ export function extractDomain(url: string): string {
         : /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)
           ? trimmed
           : `https://${trimmed}`;
-  try {
+  if (URL.canParse(withScheme)) {
     const hostname = new URL(withScheme).hostname.toLowerCase();
     if (hostname) {
       return hostname.replace(/^www\./, "").replace(/\.$/, "");
     }
     if (!isHostPort) return "";
-  } catch {
-    // Fall through to manual host parsing below.
   }
   const withoutScheme = trimmed
     .replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, "")
@@ -142,7 +130,6 @@ export function extractDomain(url: string): string {
   return /\s/.test(cleaned) ? "" : cleaned;
 }
 
-/** Normalize a hex color (`#rgb`, `#rrggbb`, with or without `#`) to lowercase `#rrggbb`. */
 export function normalizeHexColor(value: string): string | null {
   const match = /^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/.exec(value.trim());
   if (!match) return null;
@@ -183,13 +170,6 @@ function normalizeTwitterCard(value: string | undefined): TwitterCardType {
     : "summary_large_image";
 }
 
-/**
- * Parse pasted `<head>` HTML with pure string/regex parsing (never
- * `innerHTML`). Extracts `og:title`, `og:description`, `og:image`,
- * `og:url`, `og:site_name`, and `twitter:card`, with `twitter:*`,
- * `<meta name="description">`, and `<title>` fallbacks. Handles both
- * attribute orders and single/double quotes, and decodes HTML entities.
- */
 export function parseHtmlMetaTags(html: string): ParsedMetaTags {
   const found: Record<string, string> = {};
   const metaPattern = /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
@@ -222,11 +202,6 @@ export function parseHtmlMetaTags(html: string): ParsedMetaTags {
   };
 }
 
-/**
- * Generate a copy-pasteable `<meta>` snippet with properly escaped
- * attribute values. Empty fields are omitted; `twitter:card` is always
- * emitted (`summary_large_image` unless `summary` was requested).
- */
 export function generateMetaTagsHtml(data: MetaTagData): string {
   const lines: string[] = [];
   const push = (attr: "property" | "name", key: string, value?: string) => {
@@ -251,12 +226,6 @@ export function generateMetaTagsHtml(data: MetaTagData): string {
   return lines.join("\n");
 }
 
-/**
- * Audit OG data against share best practices: title length (aim for
- * 60–70 characters or fewer), description length (160 or fewer), image
- * aspect ratio (~1.91:1 at 1200 × 630), an HTTPS canonical URL, and a
- * site name. `imageDims` is the measured OG image size when known.
- */
 export function auditOgData(
   data: MetaTagData,
   imageDims?: ImageDimensions | null,
