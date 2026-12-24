@@ -154,7 +154,6 @@ const MONTHS = [
   "Dec",
 ] as const;
 
-/** Format a `yyyy-mm-dd` date input value as `Dec 21, 2026 — `. */
 function formatPublishDate(value: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
   if (!match) {

@@ -14,7 +14,6 @@ describe("estimateTextPixelWidth", () => {
   });
 
   it("weighs wide glyphs far more than narrow ones at the same length", () => {
-    // W = 0.94em, i = 0.28em at 20px font size.
     expect(estimateTextPixelWidth("WWWWW", 20)).toBe(94);
     expect(estimateTextPixelWidth("iiiii", 20)).toBe(28);
     expect(estimateTextPixelWidth("WWWWW", 20)).toBeGreaterThan(
@@ -62,7 +61,6 @@ describe("truncateByPixelWidth", () => {
     const wide = truncateByPixelWidth("WWWWWWWWWW", 50, 20);
     expect(wide.isTruncated).toBe(true);
     expect(wide.display.endsWith("\u2026")).toBe(true);
-    // Ellipsis costs 0.85em = 17px at 20px, leaving 33px: one W (18.8px) fits.
     expect(wide.display).toBe("W\u2026");
     expect(wide.estimatedPx).toBeLessThanOrEqual(50);
     expect(wide.estimatedPx).toBe(36);
@@ -90,7 +88,6 @@ describe("truncateByPixelWidth", () => {
   });
 
   it("returns an empty display when even the ellipsis cannot fit", () => {
-    // Ellipsis alone is 17px at a 20px font size.
     expect(truncateByPixelWidth("hello", 10, 20)).toEqual({
       display: "",
       estimatedPx: 0,

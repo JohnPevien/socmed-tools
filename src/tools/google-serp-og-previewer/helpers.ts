@@ -1,13 +1,3 @@
-/**
- * Pure helpers for the Google SERP + OG previewer.
- *
- * Pixel widths use a deterministic per-character table expressed as a
- * fraction of the font size (em). Wide glyphs (`W`, `M`, `m`) cost far
- * more than narrow ones (`i`, `l`, `t`, punctuation), mirroring how
- * Google truncates titles/descriptions by rendered width, not by a
- * naive character count.
- */
-
 const NARROW = new Set([
   "i",
   "l",
@@ -62,7 +52,6 @@ function rawPixelWidth(text: string, fontSizePx: number): number {
   return total;
 }
 
-/** Estimate the rendered pixel width of `text` at `fontSizePx`. */
 export function estimateTextPixelWidth(text: string, fontSizePx: number): number {
   return Math.round(rawPixelWidth(text, fontSizePx));
 }
@@ -73,12 +62,6 @@ export interface PixelTruncation {
   isTruncated: boolean;
 }
 
-/**
- * Truncate `text` so its estimated width fits `maxPx` at `fontSizePx`,
- * appending a single ellipsis when anything is cut. The returned
- * `estimatedPx` is the width of `display` (ellipsis included) and never
- * exceeds `maxPx` for a non-empty budget.
- */
 export function truncateByPixelWidth(
   text: string,
   maxPx: number,
@@ -114,9 +97,7 @@ export function truncateByPixelWidth(
 }
 
 export interface SerpBreadcrumb {
-  /** Normalized `scheme://host[:port]` origin, or "" for empty input. */
   origin: string;
-  /** Decoded, non-empty path segments. */
   crumbs: string[];
 }
 
@@ -128,12 +109,6 @@ function safeDecode(segment: string): string {
   }
 }
 
-/**
- * Parse a user-entered URL into the origin + breadcrumb segments Google
- * shows under the site name (e.g. `example.com › blog › post`). A bare
- * host/path without a scheme is treated as HTTPS. Query strings and
- * fragments never become crumbs.
- */
 export function formatSerpBreadcrumb(url: string): SerpBreadcrumb {
   const trimmed = url.trim();
   if (trimmed.length === 0) {
@@ -165,12 +140,6 @@ export interface HighlightSegment {
   match: boolean;
 }
 
-/**
- * Split `text` into matched/unmatched segments for Google-style keyword
- * bolding. The query is split on whitespace into literal terms matched
- * case-insensitively, so regex metacharacters (`C++`, `(test)`) are
- * safe. At any position the longest matching term wins.
- */
 export function splitHighlightedKeywords(
   text: string,
   query: string,
@@ -218,7 +187,6 @@ export function splitHighlightedKeywords(
   return segments;
 }
 
-/** Escape a value for use inside a double-quoted HTML attribute. */
 export function escapeHtmlAttribute(value: string): string {
   return value
     .replace(/&/gu, "&amp;")
@@ -227,7 +195,6 @@ export function escapeHtmlAttribute(value: string): string {
     .replace(/>/gu, "&gt;");
 }
 
-/** Escape text content for `<title>` (quotes may stay literal). */
 export function escapeHtmlText(value: string): string {
   return value
     .replace(/&/gu, "&amp;")
