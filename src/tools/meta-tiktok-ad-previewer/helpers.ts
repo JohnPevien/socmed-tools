@@ -116,11 +116,6 @@ const PLACEMENT_META: Record<AdPlacement, PlacementMeta> = {
   },
 };
 
-/**
- * Placement specs (aspect ratio, recommended creative size, copy limits,
- * and CTA treatment) for one of the five ad placements. Unknown ids fall
- * back to the Facebook feed spec.
- */
 export function getPlacementMeta(placement: AdPlacement): PlacementMeta {
   const meta: PlacementMeta | undefined = PLACEMENT_META[placement];
   return meta ?? PLACEMENT_META["facebook-feed"];
@@ -131,11 +126,6 @@ export interface TruncateAdCopyResult {
   isTruncated: boolean;
 }
 
-/**
- * Cut ad copy at `maxChars`. Text at or under the limit stays fully
- * visible; longer text is cut exactly at the limit (no ellipsis is
- * added, so callers can render their own "See more" affordance).
- */
 export function truncateAdCopy(text: string, maxChars: number): TruncateAdCopyResult {
   const limit = Number.isFinite(maxChars) ? Math.floor(maxChars) : text.length;
   if (limit <= 0) {
@@ -163,12 +153,6 @@ export interface AdCopyWarning {
   message: string;
 }
 
-/**
- * Gentle compliance hints for ad copy: Meta primary text past the
- * 125-character fold, TikTok ad text past 100 characters, headlines
- * past 40, and descriptions past 30. Warnings are ordered primary
- * text, headline, then description.
- */
 export function auditAdCopy(input: AdCopyInput, placement: AdPlacement): AdCopyWarning[] {
   const meta = getPlacementMeta(placement);
   const primaryText = input.primaryText ?? "";
@@ -219,11 +203,6 @@ export function auditAdCopy(input: AdCopyInput, placement: AdPlacement): AdCopyW
   return warnings;
 }
 
-/**
- * Pick the creative for a placement: vertical placements prefer the
- * 9:16 upload and feed placements prefer the 1:1 / 4:5 upload, each
- * falling back to the other upload when only one is provided.
- */
 export function resolveCreativeForPlacement(
   placement: AdPlacement,
   feedCreativeDataUrl: string,
@@ -235,7 +214,6 @@ export function resolveCreativeForPlacement(
   return preferred || fallback || "";
 }
 
-/** Normalize a typed handle to the bare form stored in state (no `@`). */
 export function normalizeHandle(handle: string): string {
   const trimmed = handle.trim().replace(/^@+/, "");
   return trimmed.split(/\s+/)[0] ?? "";
