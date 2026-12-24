@@ -48,14 +48,6 @@ const DISCORD_STATUS_META: Record<DiscordStatus, DiscordStatusMeta> = {
   offline: { status: "offline", label: "Offline", color: "#80848e" },
 };
 
-/**
- * Target image spec for a creator platform/sub-mode, taken from
- * `platformSpecs`. The GitHub profile sidebar renders from the avatar
- * and has no upload target of its own, so it maps to the social-preview
- * spec; callers skip the banner audit for that sub-mode.
- * `safeMarginPct` is the outer safe-area inset as a percentage of the
- * target width (GitHub's 80px margin on 1280px is exactly 6.25%).
- */
 export function getCreatorTargetSpec(
   platform: CreatorPlatform,
   subMode?: CreatorSubMode,
@@ -100,13 +92,6 @@ export function getCreatorTargetSpec(
   };
 }
 
-/**
- * Audit an uploaded image against a target spec. `aspectDelta` is the
- * relative aspect drift: 0 means the aspect ratios match exactly.
- * Precedence: aspect-mismatch (>5% drift) > low-res (<75% of target in
- * either dimension) > acceptable (slight upscale or <=5% drift at full
- * size) > ideal (full size, <=2% drift).
- */
 export function evaluateCreatorAsset(
   width: number,
   height: number,
@@ -166,7 +151,6 @@ export function evaluateCreatorAsset(
   };
 }
 
-/** Label + status-dot color for a Discord presence status. */
 export function getDiscordStatusMeta(status: DiscordStatus): DiscordStatusMeta {
   return DISCORD_STATUS_META[status] ?? DISCORD_STATUS_META.offline;
 }
