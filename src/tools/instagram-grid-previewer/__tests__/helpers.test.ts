@@ -127,7 +127,6 @@ describe("sortPinnedFirst", () => {
     expect(countPinnedTiles(sorted)).toBe(3);
     expect(sorted.find((entry) => entry.id === "e")?.badge).toBe("none");
     expect(sorted.find((entry) => entry.id === "f")?.badge).toBe("none");
-    // The demoted tiles are copies; the originals keep their badge.
     expect(tiles.find((entry) => entry.id === "e")?.badge).toBe("pinned");
   });
 

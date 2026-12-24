@@ -265,7 +265,6 @@ export default function InstagramGridPreviewer() {
     });
   };
 
-  // Resolve IndexedDB photos (saved on a previous visit) into object URLs.
   useEffect(() => {
     let cancelled = false;
     const targets = tiles.filter(
@@ -290,7 +289,6 @@ export default function InstagramGridPreviewer() {
     };
   }, [tiles]);
 
-  // Revoke every object URL this session created on unmount.
   useEffect(() => {
     return () => {
       for (const url of Object.values(blobUrlsRef.current)) {
@@ -1426,5 +1424,4 @@ export default function InstagramGridPreviewer() {
     />
   );
 }
-
 
