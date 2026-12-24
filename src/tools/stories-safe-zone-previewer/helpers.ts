@@ -51,13 +51,6 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-/**
- * Safe-zone dimensions for a 1080x1920 story canvas. `topPx`/`bottomPx`
- * are the heights of the top progress-bar/header and bottom reply-bar
- * danger bands; the matching percentages are against canvas height.
- * `sideMarginPct` is each side's margin as a percentage of canvas width.
- * Unknown platforms fall back to Instagram Stories.
- */
 export function getStorySafeZoneSpec(platform: string): StorySafeZoneSpec {
   const resolved: StoryPlatform = (STORY_PLATFORMS as readonly string[]).includes(
     platform,
@@ -76,11 +69,6 @@ export function getStorySafeZoneSpec(platform: string): StorySafeZoneSpec {
   };
 }
 
-/**
- * Check whether a sticker rect (top-left corner plus size, all in
- * percentages of the canvas) intrudes on any danger band. A sticker
- * exactly touching a boundary is safe.
- */
 export function checkStickerCollision(
   sticker: StickerRect,
   spec: StorySafeZoneSpec,
