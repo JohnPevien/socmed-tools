@@ -11,7 +11,6 @@ export interface AltTextAudit {
   missingCount: number;
 }
 
-/** Images that have a source to render; empty slots are editor placeholders, not post content. */
 export function imagesWithSrc<T extends { src: string }>(images: readonly T[]): T[] {
   return images.filter((image) => image.src.length > 0);
 }
@@ -45,12 +44,6 @@ function getGraphemeSegmenter(): SegmenterLike | null {
   }
 }
 
-/**
- * Count grapheme clusters (user-perceived characters) for Bluesky's
- * 300-grapheme limit. Multi-codepoint emoji such as the family glyph
- * count as a single grapheme. Falls back to code-point counting when
- * `Intl.Segmenter` is unavailable.
- */
 export function countBlueskyGraphemes(text: string): number {
   if (!text) return 0;
   const segmenter = getGraphemeSegmenter();
@@ -62,12 +55,6 @@ function stripMastodonMentionDomains(text: string): string {
   return text.replace(MASTODON_MENTION_PATTERN, (_match, user: string) => `@${user}`);
 }
 
-/**
- * Count characters the Mastodon way: every URL counts as a fixed
- * 23 characters regardless of its real length, and the `@instance`
- * domain part of a remote mention (`@user@instance.social`) is not
- * counted. The remaining text is counted in graphemes.
- */
 export function countMastodonChars(text: string): number {
   if (!text) return 0;
   let urlCount = 0;
@@ -83,7 +70,6 @@ export function countMastodonChars(text: string): number {
   );
 }
 
-/** Audit image alt text: how many images have non-empty alt text. */
 export function auditAltText(
   images: readonly AltTextImage[],
 ): AltTextAudit {
@@ -109,13 +95,6 @@ function isBlueskyPlatform(platform: PreviewPlatform | string): boolean {
   return platform.trim().toLowerCase().startsWith("blue");
 }
 
-/**
- * Format a display handle for either platform.
- * - Bluesky: bare names gain the `.bsky.social` suffix (or a custom
- *   `instance` domain); handles that already contain a dot are kept.
- * - Mastodon: always `@user@instance`, using the instance embedded in
- *   the handle when present, otherwise the `instance` argument.
- */
 export function formatPlatformHandle(
   handle: string,
   platform: PreviewPlatform | string,
