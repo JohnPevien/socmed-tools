@@ -8,11 +8,6 @@ export interface CharCountBarProps {
   className?: string;
 }
 
-/**
- * Character usage bar with safe / approaching / over-limit states and an
- * optional marker at the platform "fold" threshold (where a feed truncates
- * the caption behind a "see more" prompt).
- */
 export function CharCountBar({ current, max, foldAt, label, className }: CharCountBarProps) {
   const safeMax = max > 0 ? max : 1;
   const percent = Math.min(100, Math.round((current / safeMax) * 100));

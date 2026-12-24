@@ -38,11 +38,6 @@ function looksLikeVideoValue(value: string): boolean {
   return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(value);
 }
 
-/**
- * Drag-and-drop / click-to-browse media picker. Images are converted to
- * Data URLs and their natural dimensions are reported; with `allowVideo`
- * videos are passed through as Object URLs (valid only for the session).
- */
 export function ImageDropzone({
   value,
   onChange,
@@ -77,7 +72,6 @@ export function ImageDropzone({
     }
   };
 
-  // Revoke any video object URLs this component created on unmount.
   useEffect(() => {
     const urls = videoObjectUrlsRef.current;
     return () => {
@@ -95,8 +89,6 @@ export function ImageDropzone({
   const showVideo =
     Boolean(value) && (value === videoValue || looksLikeVideoValue(value ?? ""));
 
-  // Read natural dimensions when an image value appears from outside
-  // (e.g. a saved draft, share link, or brand preset).
   useEffect(() => {
     if (!value) {
       setDimensions(null);
@@ -125,7 +117,6 @@ export function ImageDropzone({
     return () => {
       cancelled = true;
     };
-    // `showVideo` is derived from `value`; re-running on value is enough.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 

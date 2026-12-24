@@ -3,7 +3,6 @@ import {
   decompressFromEncodedURIComponent,
 } from "lz-string";
 
-/** `data:` URLs longer than this are stripped from share state. */
 export const MAX_DATA_URL_LENGTH_FOR_SHARE = 2048;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -37,23 +36,12 @@ function sanitizeValue(value: unknown, state: { strippedMedia: boolean }): unkno
   return value;
 }
 
-/**
- * Recursively replace oversized `data:` URLs (longer than 2048 chars) and
- * `blob:` URLs with an empty string, so share links stay compact and never
- * leak broken `blob:` URLs. Returns the sanitized value plus whether any
- * media was stripped.
- */
 export function sanitizeForShare<T>(value: T): { value: T; strippedMedia: boolean } {
   const state = { strippedMedia: false };
   const sanitized = sanitizeValue(value, state) as T;
   return { value: sanitized, strippedMedia: state.strippedMedia };
 }
 
-/**
- * Encode tool state into a compact URL-safe string for `#/tool/<id>?s=...` links.
- * Oversized media is stripped first; `truncated` is true when media was
- * stripped or when the encoded result exceeds `maxLength` (encoded is then null).
- */
 export function encodeShareState<T>(
   state: T,
   maxLength?: number,
@@ -89,7 +77,6 @@ export function encodeShareState<T>(
   return { encoded, truncated: strippedMedia };
 }
 
-/** Decode a share-state string. Returns null on any corrupt input; never throws. */
 export function decodeShareState<T>(encoded: string): T | null {
   if (!encoded) return null;
   try {
@@ -114,10 +101,6 @@ function safeDecodeURIComponent(value: string): string {
   }
 }
 
-/**
- * Parse `#/tool/<toolId>` and `#/tool/<toolId>?s=<encoded>` hashes.
- * Home (`#/`, empty) yields `{ toolId: null, encodedState: null }`.
- */
 export function parseToolHash(hash: string): ParsedToolHash {
   if (!hash) return { toolId: null, encodedState: null };
   const withoutHash = hash.startsWith("#") ? hash.slice(1) : hash;
@@ -140,17 +123,11 @@ export function parseToolHash(hash: string): ParsedToolHash {
   return { toolId: toolId || null, encodedState };
 }
 
-/** Build `#/tool/<toolId>` with an optional `?s=<encoded>` state param. */
 export function buildToolHash(toolId: string, encodedState?: string | null): string {
   const base = `#/tool/${encodeURIComponent(toolId)}`;
   return encodedState ? `${base}?s=${encodedState}` : base;
 }
 
-/**
- * Build a full share URL for a tool. When the state cannot be encoded within
- * `maxLength` (or at all), the URL points at the bare tool and
- * `truncated` is true.
- */
 export function buildShareUrl<T>(
   toolId: string,
   state: T,

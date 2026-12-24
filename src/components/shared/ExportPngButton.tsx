@@ -14,12 +14,6 @@ export interface ExportPngButtonProps {
 
 type ExportStatus = "idle" | "loading" | "success" | "error";
 
-/**
- * PNG export button with loading spinner, success checkmark, and inline
- * error feedback. When `scale` is not controlled by the caller it renders
- * its own 1x/2x toggle; when `scale` is provided (e.g. by
- * PreviewWorkspace) the toggle is hidden and the prop wins.
- */
 export function ExportPngButton({
   targetRef,
   filename,

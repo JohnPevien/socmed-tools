@@ -86,7 +86,6 @@ function TabsTrigger({ value, className, onClick, onKeyDown, ...props }: TabsTri
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
-    // Map insertion order tracks trigger mount (DOM) order.
     const keys = Array.from(ctx.triggerRefs.entries())
       .filter(([, el]) => Boolean(el))
       .map(([key]) => key);

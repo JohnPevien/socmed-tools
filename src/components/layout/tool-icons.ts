@@ -84,7 +84,6 @@ export const CATEGORY_ICONS: Record<ToolCategory, LucideIcon> = {
   utilities: Wrench,
 };
 
-/** Resolve a tool's `icon` string (a lucide icon name) with a category fallback. */
 export function getToolIcon(iconName: string, category: ToolCategory): LucideIcon {
   return TOOL_ICONS[iconName] ?? CATEGORY_ICONS[category] ?? LayoutGrid;
 }

@@ -32,8 +32,6 @@ export function BrandProfileProvider({ children }: { children: ReactNode }) {
   const [isBrandDrawerOpen, setBrandDrawerOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
-  // Load the avatar image from IndexedDB once on mount (localStorage only
-  // holds the text fields plus small avatars).
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -53,7 +51,6 @@ export function BrandProfileProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Persist after hydration so the initial render cannot wipe the stored avatar.
   useEffect(() => {
     if (!hydrated) return;
     saveBrandProfile(profile);

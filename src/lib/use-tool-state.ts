@@ -13,7 +13,6 @@ import {
 } from "./share-state";
 import { clearLocalDraft, loadLocalDraft, saveLocalDraft } from "./storage";
 
-/** Drafts omit `data:` strings longer than this (and all `blob:` URLs). */
 export const MAX_DATA_URL_LENGTH_FOR_DRAFT = 150_000;
 
 function stripLargeMediaForStorage(value: unknown): unknown {
@@ -40,8 +39,6 @@ export interface Hydration<T> {
   fromShare: boolean;
 }
 
-/* `Object.hasOwn` is ES2022 but the app lib targets ES2020; declare it here
-   so the native runtime implementation can be called with types. */
 declare global {
   interface ObjectConstructor {
     hasOwn(target: object, property: string): boolean;
@@ -114,13 +111,6 @@ function validatedValue(defVal: unknown, incVal: unknown): unknown {
   return defVal;
 }
 
-/**
- * Merge decoded share/draft state onto `defaultState`, accepting each
- * incoming value only when its runtime type matches the default's type.
- * Only own keys of the defaults are considered (unknown and prototype
- * keys are ignored); any mismatch falls back to the default, so a
- * crafted share link cannot inject wrongly-typed values into tool state.
- */
 export function mergeHydratedState<T extends Record<string, unknown>>(
   defaultState: T,
   incoming: Record<string, unknown>,
@@ -146,13 +136,6 @@ export function mergeHydratedState<T extends Record<string, unknown>>(
   return result as T;
 }
 
-/**
- * Resolve state for `toolId` from a location hash: share state only
- * applies when the hash's tool id matches `toolId`; otherwise fall
- * through to the `socmed:draft:<toolId>` local draft, then defaults
- * (share/draft values are merged onto the defaults after runtime type
- * validation via `mergeHydratedState`).
- */
 export function hydrateToolState<T extends Record<string, unknown>>(
   toolId: string,
   defaultState: T,
@@ -189,16 +172,6 @@ export interface UseToolStateReturn<T extends Record<string, unknown>> {
   hydratedFromShare: boolean;
 }
 
-/**
- * Zero-DB state hook for a single previewer tool.
- * Hydrates from the URL hash `?s=` share state first, else the
- * `socmed:draft:<toolId>` localStorage draft, else `defaultState`
- * (share/draft values are merged onto the defaults after runtime type
- * validation via `mergeHydratedState`).
- * Updates are persisted back to the draft key, debounced ~300ms,
- * with large `data:` strings and `blob:` URLs omitted. Share-hydrated
- * state is not persisted until the user edits state or resets.
- */
 export function useToolState<T extends Record<string, unknown>>(
   toolId: string,
   defaultState: T,

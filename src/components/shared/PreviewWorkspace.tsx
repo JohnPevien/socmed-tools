@@ -32,11 +32,6 @@ const CHECKER_STYLE = {
   backgroundPosition: "0 0, 0 10px, 10px -10px, -10px 0px",
 } as const;
 
-/**
- * Standard 2-column studio layout shared by every previewer tool:
- * controls on the left, checkered capture canvas on the right, with a
- * top action bar (Apply Brand / Share Link / Export PNG / Reset).
- */
 export function PreviewWorkspace({
   title,
   description,

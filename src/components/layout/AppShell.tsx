@@ -17,7 +17,6 @@ function useTheme(): { dark: boolean; toggleTheme: () => void } {
       if (stored === "dark") return true;
       if (stored === "light") return false;
     } catch {
-      // Fall through to the OS preference.
     }
     return (
       typeof window !== "undefined" &&
@@ -30,7 +29,6 @@ function useTheme(): { dark: boolean; toggleTheme: () => void } {
     try {
       globalThis.localStorage?.setItem(THEME_STORAGE_KEY, dark ? "dark" : "light");
     } catch {
-      // Theme persistence is best-effort.
     }
   }, [dark]);
 
@@ -153,7 +151,6 @@ export function AppShell({ children, activeToolId, currentToolName }: AppShellPr
 
   return (
     <div className="flex h-screen overflow-hidden bg-background text-foreground">
-      {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground lg:flex">
         <div className="border-b p-4">
           <BrandMark />
@@ -164,7 +161,6 @@ export function AppShell({ children, activeToolId, currentToolName }: AppShellPr
         </p>
       </aside>
 
-      {/* Mobile drawer */}
       {mobileNavOpen ? (
         <div className="fixed inset-0 z-40 lg:hidden">
           <button

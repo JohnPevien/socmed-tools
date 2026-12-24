@@ -5,10 +5,6 @@ export interface ExportPngOptions {
   backgroundColor?: string;
 }
 
-/**
- * Sanitize a user/tool supplied filename so it is always a safe,
- * single-segment `.png` filename for the browser download.
- */
 export function sanitizePngFilename(filename: string): string {
   const base = filename
     .replace(/[\\/:*?"<>|]/g, "-")
@@ -28,11 +24,6 @@ function triggerDownload(href: string, filename: string): void {
   link.remove();
 }
 
-/**
- * Capture `element` as a PNG and trigger a browser file download.
- * Uses snapdom so Tailwind 4 `oklch()` colors and `backdrop-filter`
- * render correctly in the exported image.
- */
 export async function exportElementToPng(
   element: HTMLElement,
   filename: string,

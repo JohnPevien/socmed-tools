@@ -7,10 +7,6 @@ export interface SwitchProps
   onCheckedChange?: (checked: boolean) => void;
 }
 
-/**
- * Accessible switch built on a native `<button>` so keyboard support
- * (Tab to focus, Space/Enter to toggle) comes from the platform.
- */
 function Switch({ checked, onCheckedChange, className, disabled, onClick, ...props }: SwitchProps) {
   return (
     <button

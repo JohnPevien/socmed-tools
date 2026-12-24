@@ -1,10 +1,3 @@
-/**
- * Zero-DB persistence helpers.
- * Drafts and the brand profile live in `localStorage`; large avatar/media
- * blobs live in IndexedDB (`socmed-tools-db`, store `blobs`) so the
- * localStorage quota is never blown by images.
- */
-
 export function loadLocalDraft<T>(key: string, fallback: T): T {
   try {
     const raw = globalThis.localStorage?.getItem(key);
@@ -30,13 +23,8 @@ export function clearLocalDraft(key: string): void {
   try {
     globalThis.localStorage?.removeItem(key);
   } catch {
-    // Storage unavailable (private mode, SSR) — nothing to clear.
   }
 }
-
-/* ------------------------------------------------------------------ */
-/* IndexedDB blob store                                                */
-/* ------------------------------------------------------------------ */
 
 const DB_NAME = "socmed-tools-db";
 const DB_VERSION = 1;
@@ -80,7 +68,6 @@ export async function saveBlob(key: string, blob: Blob): Promise<void> {
       db.transaction(BLOB_STORE, "readwrite").objectStore(BLOB_STORE).put(blob, key),
     );
   } catch {
-    // Gracefully degrade when IndexedDB is unavailable or full.
   } finally {
     db.close();
   }
@@ -109,7 +96,6 @@ export async function deleteBlob(key: string): Promise<void> {
       db.transaction(BLOB_STORE, "readwrite").objectStore(BLOB_STORE).delete(key),
     );
   } catch {
-    // Gracefully degrade when IndexedDB is unavailable.
   } finally {
     db.close();
   }
@@ -131,10 +117,6 @@ export async function listBlobKeys(prefix?: string): Promise<string[]> {
     db.close();
   }
 }
-
-/* ------------------------------------------------------------------ */
-/* Brand profile                                                       */
-/* ------------------------------------------------------------------ */
 
 export interface BrandProfile {
   displayName: string;
@@ -192,16 +174,10 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-/**
- * Persist the text profile fields to localStorage. The avatar image is
- * kept out of localStorage: a `data:` avatar is copied to the IndexedDB
- * blob store (async, fire-and-forget) and an empty avatar clears it.
- */
 export function saveBrandProfile(profile: BrandProfile): void {
   const { avatarDataUrl, ...textFields } = profile;
   const stored: Partial<BrandProfile> = {
     ...textFields,
-    // Small data URLs may ride along; large ones live in IndexedDB only.
     avatarDataUrl:
       avatarDataUrl.startsWith("data:") && avatarDataUrl.length > 150_000
         ? ""
@@ -216,14 +192,10 @@ export function saveBrandProfile(profile: BrandProfile): void {
       }
       return;
     }
-    // Empty avatar, or a small/non-empty avatar stored directly in
-    // localStorage: clear any stale IndexedDB blob so an old large
-    // avatar can never resurrect over the newer stored avatar.
     await deleteBlob(BRAND_AVATAR_BLOB_KEY);
   })();
 }
 
-/** Load the stored avatar image (IndexedDB blob first, then localStorage). */
 export async function loadBrandAvatarDataUrl(): Promise<string> {
   const blob = await loadBlob(BRAND_AVATAR_BLOB_KEY);
   if (blob) {

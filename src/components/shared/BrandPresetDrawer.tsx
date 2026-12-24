@@ -13,11 +13,6 @@ import {
 } from "@/lib/storage";
 import { ImageDropzone } from "./ImageDropzone";
 
-/**
- * Slide-over drawer for configuring the shared Brand Profile. Edits are
- * held in a local draft and only applied (and persisted to localStorage /
- * IndexedDB) on Save.
- */
 export function BrandPresetDrawer() {
   const {
     profile,
@@ -29,7 +24,6 @@ export function BrandPresetDrawer() {
   const wasOpenRef = useRef(false);
   const avatarEditedRef = useRef(false);
 
-  // Sync the draft from the saved profile each time the drawer opens.
   useEffect(() => {
     if (isBrandDrawerOpen && !wasOpenRef.current) {
       avatarEditedRef.current = false;
@@ -38,9 +32,6 @@ export function BrandPresetDrawer() {
     wasOpenRef.current = isBrandDrawerOpen;
   }, [isBrandDrawerOpen, profile]);
 
-  // If the avatar finishes hydrating (from IndexedDB) while the drawer
-  // is open and the user hasn't modified the draft avatar yet, sync it
-  // so Save cannot overwrite the stored avatar with an empty one.
   useEffect(() => {
     if (!isBrandDrawerOpen || avatarEditedRef.current) return;
     if (profile.avatarDataUrl === draft.avatarDataUrl) return;
@@ -51,7 +42,6 @@ export function BrandPresetDrawer() {
     );
   }, [isBrandDrawerOpen, profile.avatarDataUrl, draft.avatarDataUrl]);
 
-  // Escape closes; background scroll is locked while open.
   useEffect(() => {
     if (!isBrandDrawerOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
