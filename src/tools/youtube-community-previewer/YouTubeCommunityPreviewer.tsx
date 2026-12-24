@@ -35,10 +35,6 @@ import {
   splitYouTubeReadMore,
 } from "./helpers";
 
-/* ------------------------------------------------------------------ */
-/* Types, constants & defaults                                         */
-/* ------------------------------------------------------------------ */
-
 type YTTheme = "light" | "dark";
 type YTViewport = "desktop" | "mobile";
 type PostType = "text" | "image" | "text-poll" | "image-poll" | "quiz";
@@ -181,10 +177,6 @@ const DEFAULT_STATE: YouTubeCommunityState = {
   pinnedLikeCount: 1204,
 };
 
-/* ------------------------------------------------------------------ */
-/* Small preview primitives                                            */
-/* ------------------------------------------------------------------ */
-
 function VerifiedBadge({ tokens, size = 14 }: { tokens: YTThemeTokens; size?: number }) {
   return (
     <svg
@@ -255,7 +247,6 @@ function trimUrlPunctuation(url: string): string {
   return url.slice(0, end);
 }
 
-/** Render post text with URLs and #hashtags highlighted in YouTube blue. */
 function RichText({ text, tokens }: { text: string; tokens: YTThemeTokens }) {
   const parts: ReactNode[] = [];
   let lastIndex = 0;
@@ -283,16 +274,11 @@ function optionLabel(label: string, index: number): string {
   return label.trim() ? label : `Option ${index + 1}`;
 }
 
-/** Parse a numeric count input; empty or invalid input becomes 0. */
 function parseCountInput(value: string): number {
   if (value.trim() === "") return 0;
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
 }
-
-/* ------------------------------------------------------------------ */
-/* Post text with "Read more" fold                                     */
-/* ------------------------------------------------------------------ */
 
 function PostTextBlock({
   text,
@@ -354,10 +340,6 @@ function PostTextBlock({
     </p>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Image / multi-image carousel preview                                */
-/* ------------------------------------------------------------------ */
 
 function CarouselPreview({
   images,
@@ -435,11 +417,6 @@ function CarouselPreview({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Poll & quiz previews                                                */
-/* ------------------------------------------------------------------ */
-
-/** Flip to true one frame after results appear so bars animate from 0%. */
 function useAnimatedResults(showResults: boolean): boolean {
   const [animate, setAnimate] = useState(false);
   useEffect(() => {
@@ -730,10 +707,6 @@ function QuizPreview({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Action bar & pinned comment                                         */
-/* ------------------------------------------------------------------ */
-
 function ActionBar({
   likeCount,
   commentCount,
@@ -834,10 +807,6 @@ function PinnedCommentPreview({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Control-panel helpers                                               */
-/* ------------------------------------------------------------------ */
-
 function ControlSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3 rounded-lg border bg-card p-3.5">
@@ -895,10 +864,6 @@ function CharBadge({ current, max }: { current: number; max: number }) {
     </span>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Main component                                                      */
-/* ------------------------------------------------------------------ */
 
 export default function YouTubeCommunityPreviewer() {
   const previewRef = useRef<HTMLDivElement | null>(null);

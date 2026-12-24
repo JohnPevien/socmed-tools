@@ -5,10 +5,6 @@ import {
   splitYouTubeReadMore,
 } from "../helpers";
 
-/* ------------------------------------------------------------------ */
-/* computeVotePercentages                                              */
-/* ------------------------------------------------------------------ */
-
 describe("computeVotePercentages", () => {
   it("returns an empty array for empty input", () => {
     expect(computeVotePercentages([])).toEqual([]);
@@ -56,10 +52,6 @@ describe("computeVotePercentages", () => {
     expect(computeVotePercentages([2.5, 1.5])).toEqual([67, 33]);
   });
 });
-
-/* ------------------------------------------------------------------ */
-/* splitYouTubeReadMore                                                */
-/* ------------------------------------------------------------------ */
 
 describe("splitYouTubeReadMore", () => {
   it("returns empty parts for empty text", () => {
@@ -154,10 +146,6 @@ describe("splitYouTubeReadMore", () => {
     });
   });
 });
-
-/* ------------------------------------------------------------------ */
-/* formatYouTubeCount                                                  */
-/* ------------------------------------------------------------------ */
 
 describe("formatYouTubeCount", () => {
   it("renders zero and invalid input as 0", () => {
