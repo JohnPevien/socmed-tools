@@ -38,12 +38,6 @@ function centeredBox(
   };
 }
 
-/**
- * Exact percentage boxes (relative to the 2560×1440 TV canvas) for every
- * YouTube crop zone, derived from `platformSpecs.youtube.channelBanner`.
- * Desktop, tablet, and the mobile/all-device safe area are vertically
- * centered slices of the full canvas.
- */
 export function computeYouTubeSafeAreaBoxes(): YouTubeSafeAreaBoxes {
   const { tv, desktop, tablet, mobileSafe } = platformSpecs.youtube.channelBanner;
   return {
@@ -62,14 +56,6 @@ export interface DeviceBannerCropStyle {
   aspectRatio: string;
 }
 
-/**
- * Geometry for rendering the full 2560×1440 canvas inside a device frame.
- * `aspectRatio` is the frame's crop slice (TV 2560×1440, desktop 2560×423,
- * mobile 1546×423); `widthPct`/`heightPct` size the inner full-canvas layer
- * relative to that frame, so centering it crops exactly to the slice.
- * E.g. mobile: widthPct = (2560 / 1546) * 100 ≈ 165.5886 and
- * heightPct = (1440 / 423) * 100 ≈ 340.4255.
- */
 export function getDeviceBannerCropStyle(device: DeviceBannerKind): DeviceBannerCropStyle {
   const { tv, desktop, mobileSafe } = platformSpecs.youtube.channelBanner;
   const slice = device === "tv" ? tv : device === "desktop" ? desktop : mobileSafe;
@@ -97,12 +83,6 @@ export interface YouTubeBannerValidation {
   warnings: string[];
 }
 
-/**
- * Validate a candidate banner against YouTube's channel-art rules:
- * at least 2048×1152 (2560×1440 recommended), 16:9 aspect within a 1%
- * relative tolerance, and at most 6 MB. Falling short of the recommended
- * size is a warning; the minimum, aspect, and file-size rules are issues.
- */
 export function validateYouTubeBannerFile(
   width: number,
   height: number,

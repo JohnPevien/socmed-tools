@@ -86,7 +86,6 @@ describe("getDeviceBannerCropStyle", () => {
     const desktop = getDeviceBannerCropStyle("desktop");
     expect(mobile.widthPct).toBeGreaterThan(desktop.widthPct);
     expect(mobile.heightPct).toBe(desktop.heightPct);
-    // Mobile slice is 1546/2560 of canvas width and 423/1440 of canvas height.
     expect((1546 / 2560) * 100 * (mobile.widthPct / 100)).toBeCloseTo(100, 10);
     expect((423 / 1440) * 100 * (mobile.heightPct / 100)).toBeCloseTo(100, 10);
   });
