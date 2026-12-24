@@ -161,10 +161,6 @@ function logoColor(text: string): string {
   return LOGO_COLORS[sum % LOGO_COLORS.length] ?? LOGO_COLORS[0];
 }
 
-/* ------------------------------------------------------------------ */
-/* Toolbar segmented groups                                            */
-/* ------------------------------------------------------------------ */
-
 interface ToolbarOption<T extends string> {
   value: T;
   label: string;
@@ -209,10 +205,6 @@ function ToolbarGroup<T extends string>({
     </div>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Safe-zone overlay + legend                                          */
-/* ------------------------------------------------------------------ */
 
 interface OverlayZone {
   rect: LinkedInSafeZoneRect;
@@ -296,10 +288,6 @@ function SafeZoneLegend({ textColor }: { textColor: string }) {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Headshot with frame ring                                            */
-/* ------------------------------------------------------------------ */
-
 function HeadshotCircle({
   size,
   headshotDataUrl,
@@ -368,16 +356,11 @@ function LogoChip({ text }: { text: string }) {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* LinkedIn profile card (desktop 780px / mobile 375px)                */
-/* ------------------------------------------------------------------ */
-
 function ProfileCard({ kind, previewerState }: { kind: CardKind; previewerState: LinkedInBannerPreviewerState }) {
   const tokens = THEME_TOKENS[previewerState.theme];
   const isDesktop = kind === "desktop";
 
   const cardWidth = isDesktop ? 780 : 375;
-  // Mobile shows a tighter center crop of the 4:1 banner (~3.07:1).
   const bannerHeight = isDesktop
     ? Math.round((cardWidth * LINKEDIN_BANNER_HEIGHT) / LINKEDIN_BANNER_WIDTH)
     : Math.round(cardWidth * 0.325);
@@ -404,7 +387,6 @@ function ProfileCard({ kind, previewerState }: { kind: CardKind; previewerState:
         boxShadow: "0 1px 3px rgb(0 0 0 / 0.12)",
       }}
     >
-      {/* Banner zone (circle and overlays are positioned against this) */}
       <div className="relative" style={{ height: bannerHeight }}>
         <div
           className="absolute inset-0 overflow-hidden"
@@ -430,7 +412,6 @@ function ProfileCard({ kind, previewerState }: { kind: CardKind; previewerState:
           )}
         </div>
 
-        {/* Mock edit/camera button pinned to the banner's top-right */}
         <div
           aria-hidden="true"
           className="absolute z-10 flex items-center justify-center rounded-full bg-white shadow"
@@ -446,7 +427,6 @@ function ProfileCard({ kind, previewerState }: { kind: CardKind; previewerState:
 
         {previewerState.showSafeZone ? <SafeZoneOverlay /> : null}
 
-        {/* Profile photo overlapping the banner's bottom-left */}
         <div className="absolute z-30" style={{ left: circleLeft, bottom: -circleProtrusion }}>
           <HeadshotCircle
             size={circleSize}
@@ -458,7 +438,6 @@ function ProfileCard({ kind, previewerState }: { kind: CardKind; previewerState:
         </div>
       </div>
 
-      {/* Card body */}
       <div
         style={{
           paddingTop: bodyPaddingTop,
@@ -586,10 +565,6 @@ function ProfileCard({ kind, previewerState }: { kind: CardKind; previewerState:
     </div>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Main previewer                                                      */
-/* ------------------------------------------------------------------ */
 
 const BANNER_STATUS_STYLES: Record<string, string> = {
   ideal: "bg-emerald-100 text-emerald-800",

@@ -1,26 +1,13 @@
 import { platformSpecs } from "@/data/platform-specs";
 
-/**
- * Pure helpers for the LinkedIn Profile Banner & Headshot Previewer:
- * banner resolution/aspect audits against the recommended 1584×396 (4:1)
- * size, safe-zone rectangle math (percentages of the banner), and
- * #OPENTOWORK / #HIRING frame-ring metadata. Thresholds mirror
- * `src/data/platform-specs.json` (`linkedin.banner`).
- */
-
-/** Recommended LinkedIn banner width in px (1584). */
 export const LINKEDIN_BANNER_WIDTH = platformSpecs.linkedin.banner.width;
 
-/** Recommended LinkedIn banner height in px (396). */
 export const LINKEDIN_BANNER_HEIGHT = platformSpecs.linkedin.banner.height;
 
-/** Recommended banner aspect ratio, width / height (4:1). */
 export const LINKEDIN_BANNER_ASPECT_RATIO = LINKEDIN_BANNER_WIDTH / LINKEDIN_BANNER_HEIGHT;
 
-/** Aspect ratios within this relative distance of 4:1 count as correct. */
 const BANNER_ASPECT_TOLERANCE = 0.02;
 
-/** Recommended headshot edge length in px (400×400). */
 export const LINKEDIN_HEADSHOT_RECOMMENDED_SIZE = 400;
 
 export type LinkedInBannerAuditStatus =
@@ -29,7 +16,6 @@ export type LinkedInBannerAuditStatus =
 export interface LinkedInBannerAudit {
   width: number;
   height: number;
-  /** Width / height rounded to two decimals (0 when no image). */
   aspectRatio: number;
   targetWidth: number;
   targetHeight: number;
@@ -46,19 +32,11 @@ function sanitizeDimension(value: number): number {
   return Math.round(value);
 }
 
-/**
- * Audit a banner against the recommended 1584×396 (4:1). "Ideal" means at
- * least the target size with an aspect ratio within 2% of 4:1; smaller
- * uploads are flagged low-res and off-ratio uploads are flagged because
- * LinkedIn center-crops them.
- */
 export function evaluateLinkedInBanner(
   width: number,
   height: number,
   hasImage = true,
 ): LinkedInBannerAudit {
-  // Draft/share persistence strips large data URLs but keeps dimensions, so
-  // a missing image must audit as empty, never on its stale dimensions.
   const safeWidth = hasImage ? sanitizeDimension(width) : 0;
   const safeHeight = hasImage ? sanitizeDimension(height) : 0;
 
@@ -133,7 +111,6 @@ export interface LinkedInHeadshotAudit {
   issues: string[];
 }
 
-/** Audit a headshot against the recommended square 400×400 upload. */
 export function evaluateLinkedInHeadshot(
   width: number,
   height: number,
@@ -172,20 +149,12 @@ export function evaluateLinkedInHeadshot(
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* Safe zones (percentages of the 1584×396 banner)                     */
-/* ------------------------------------------------------------------ */
-
 export interface LinkedInSafeZoneRect {
-  /** Distance from the banner's left edge, in percent. */
   left: number;
-  /** Distance from the banner's top edge, in percent. */
   top: number;
   width: number;
   height: number;
-  /** left + width. */
   right: number;
-  /** top + height. */
   bottom: number;
 }
 
@@ -193,38 +162,14 @@ function percentRect(left: number, top: number, width: number, height: number): 
   return { left, top, width, height, right: left + width, bottom: top + height };
 }
 
-/**
- * Desktop profile-circle blocked zone: the circle overlaps the
- * bottom-left of the banner, roughly 2%–21% across and the bottom half
- * down (the rest of the circle hangs below the banner onto the card).
- */
 export const LINKEDIN_DESKTOP_BLOCKED_ZONE: LinkedInSafeZoneRect = percentRect(2, 50, 19, 50);
 
-/**
- * Mobile profile-circle blocked zone: on mobile the photo sits further
- * right and covers more of the banner — roughly 4%–34% across and the
- * bottom ~58% down.
- */
 export const LINKEDIN_MOBILE_BLOCKED_ZONE: LinkedInSafeZoneRect = percentRect(4, 42, 30, 58);
 
-/**
- * Top-right camera/edit button zone that sits on the banner's corner.
- */
 export const LINKEDIN_CAMERA_ZONE: LinkedInSafeZoneRect = percentRect(93, 3, 5, 16);
 
-/** Viewport whose constraints a safe rectangle must satisfy. */
 export type LinkedInSafeZoneViewport = "desktop" | "mobile" | "universal";
 
-/**
- * Rectangle (in banner percentages) whose content stays visible:
- * - `desktop` clears the desktop circle (left edge 22%) and stops before
- *   the edit-button column (right edge 91%).
- * - `mobile` clears the wider mobile circle (left edge 35%) with the same
- *   right edge.
- * - `universal` is visible on BOTH viewports: it starts after the wider
- *   mobile circle, drops below the edit button (top 20%, under the camera
- *   zone's 19% bottom) so it may extend to 95% across, and ends at 94% down.
- */
 export function getLinkedInSafeZoneRect(viewport: LinkedInSafeZoneViewport): LinkedInSafeZoneRect {
   switch (viewport) {
     case "desktop":
@@ -236,32 +181,19 @@ export function getLinkedInSafeZoneRect(viewport: LinkedInSafeZoneViewport): Lin
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Headshot frame rings                                                */
-/* ------------------------------------------------------------------ */
-
 export type LinkedInFrameRing = "none" | "open-to-work" | "hiring";
 
 export interface LinkedInFrameRingStyle {
   frame: LinkedInFrameRing;
-  /** Picker label, e.g. "#OPENTOWORK". */
   label: string;
-  /** Hashtag shown in the photo badge ("" when no frame). */
   hashtag: string;
   ringColor: string;
-  /** Ring thickness at the 152px desktop photo size. */
   ringWidthPx: number;
-  /** Text inside the pill badge at the photo's bottom edge. */
   badgeText: string;
   badgeBackground: string;
   badgeColor: string;
 }
 
-/**
- * Frame-ring metadata for the headshot. LinkedIn's #OPENTOWORK frame is
- * green and #HIRING is purple; both add a matching pill badge under the
- * photo. Colors approximate LinkedIn's own frame colors.
- */
 export function getFrameRingStyle(frame: LinkedInFrameRing): LinkedInFrameRingStyle {
   switch (frame) {
     case "open-to-work":

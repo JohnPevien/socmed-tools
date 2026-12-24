@@ -257,24 +257,18 @@ describe("safe-zone rectangles", () => {
     const mobile = getLinkedInSafeZoneRect("mobile");
     const universal = getLinkedInSafeZoneRect("universal");
 
-    // Desktop safe starts right after the desktop circle; mobile/universal
-    // start after the wider mobile circle.
     expect(desktop.left).toBe(LINKEDIN_DESKTOP_BLOCKED_ZONE.right + 1);
     expect(mobile.left).toBe(LINKEDIN_MOBILE_BLOCKED_ZONE.right + 1);
     expect(universal.left).toBe(mobile.left);
 
-    // The universal rect drops below the edit button, so it may run wider.
     expect(universal.top).toBe(LINKEDIN_CAMERA_ZONE.bottom + 1);
     expect(universal.right).toBeGreaterThan(mobile.right);
 
-    // Desktop and mobile rects stop before the edit-button column.
     expect(desktop.right).toBeLessThan(LINKEDIN_CAMERA_ZONE.left);
     expect(mobile.right).toBeLessThan(LINKEDIN_CAMERA_ZONE.left);
 
-    // Mobile leaves less horizontal room than desktop.
     expect(mobile.width).toBeLessThan(desktop.width);
 
-    // All rects stay inside the banner.
     for (const rect of [desktop, mobile, universal]) {
       expect(rect.left).toBeGreaterThanOrEqual(0);
       expect(rect.top).toBeGreaterThanOrEqual(0);
