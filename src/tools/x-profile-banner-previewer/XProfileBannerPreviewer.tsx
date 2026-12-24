@@ -28,10 +28,6 @@ import {
   type XProfileViewport,
 } from "./helpers";
 
-/* ------------------------------------------------------------------ */
-/* Types & defaults                                                    */
-/* ------------------------------------------------------------------ */
-
 type XViewportMode = "desktop" | "mobile" | "side-by-side";
 type XTheme = "light" | "dim" | "lights-out";
 type XVerified = "none" | "blue" | "gold" | "gray";
@@ -138,10 +134,6 @@ const VERIFIED_COLORS: Record<Exclude<XVerified, "none">, string> = {
   gold: "#c9a227",
   gray: "#71767b",
 };
-
-/* ------------------------------------------------------------------ */
-/* Small building blocks                                               */
-/* ------------------------------------------------------------------ */
 
 function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -269,10 +261,6 @@ function ControlSection({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Safe-zone overlay                                                   */
-/* ------------------------------------------------------------------ */
-
 function SafeZoneOverlay({
   metrics,
   shape,
@@ -285,7 +273,6 @@ function SafeZoneOverlay({
   const safeLeftPct = metrics.leftPct + metrics.avatarWidthPct + 5;
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30">
-      {/* Top-edge status/nav exclusion band */}
       <div
         className="absolute inset-x-0 top-0"
         style={{
@@ -299,7 +286,6 @@ function SafeZoneOverlay({
         </span>
       </div>
 
-      {/* Avatar overlap cutout (clipped at the banner's bottom edge) */}
       <div
         className="absolute border-2 border-dashed border-rose-500 bg-rose-500/15"
         style={{
@@ -316,7 +302,6 @@ function SafeZoneOverlay({
         </span>
       </div>
 
-      {/* Center-right text/logo safe area */}
       <div
         className="absolute flex items-center justify-center rounded-md border-2 border-dashed border-emerald-500 bg-emerald-500/10"
         style={{
@@ -333,10 +318,6 @@ function SafeZoneOverlay({
     </div>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Profile card (one viewport)                                         */
-/* ------------------------------------------------------------------ */
 
 interface XProfileCardProps {
   viewport: XProfileViewport;
@@ -372,7 +353,6 @@ function XProfileCard({ viewport, state, activeTab, onTabChange }: XProfileCardP
         fontFamily: X_FONT,
       }}
     >
-      {/* Banner (1500x500 at 3:1) */}
       <div
         className="relative overflow-hidden"
         style={{ height: metrics.bannerHeightPx }}
@@ -424,7 +404,6 @@ function XProfileCard({ viewport, state, activeTab, onTabChange }: XProfileCardP
         ) : null}
       </div>
 
-      {/* Avatar overlapping the banner's bottom-left */}
       <div
         className="absolute z-20 overflow-hidden"
         style={{
@@ -456,7 +435,6 @@ function XProfileCard({ viewport, state, activeTab, onTabChange }: XProfileCardP
         )}
       </div>
 
-      {/* Profile details */}
       <div
         className="px-4"
         style={{ paddingTop: avatarBelowPx + 12 }}
@@ -520,7 +498,6 @@ function XProfileCard({ viewport, state, activeTab, onTabChange }: XProfileCardP
         </p>
       </div>
 
-      {/* Profile tabs */}
       <div
         className="mt-4 flex"
         style={{ borderBottom: `1px solid ${theme.border}` }}
@@ -554,7 +531,6 @@ function XProfileCard({ viewport, state, activeTab, onTabChange }: XProfileCardP
         })}
       </div>
 
-      {/* Sample first post */}
       <div className="flex gap-3 px-4 py-3">
         <div
           className="grid size-10 shrink-0 place-items-center overflow-hidden text-sm font-bold text-white"
@@ -583,10 +559,6 @@ function XProfileCard({ viewport, state, activeTab, onTabChange }: XProfileCardP
     </div>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Tool root                                                           */
-/* ------------------------------------------------------------------ */
 
 export default function XProfileBannerPreviewer() {
   const previewRef = useRef<HTMLDivElement | null>(null);

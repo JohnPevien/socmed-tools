@@ -7,10 +7,6 @@ import {
   X_BIO_MAX_LENGTH,
 } from "../helpers";
 
-/* ------------------------------------------------------------------ */
-/* evaluateXBannerResolution                                           */
-/* ------------------------------------------------------------------ */
-
 describe("evaluateXBannerResolution", () => {
   it("grades exactly 1500x500 as ideal with zero aspect difference", () => {
     const result = evaluateXBannerResolution(1500, 500);
@@ -81,16 +77,11 @@ describe("evaluateXBannerResolution", () => {
   });
 
   it("tolerates a near-3:1 aspect at ideal size", () => {
-    // 1900/640 = 2.969 -> diff 0.031, inside the 0.1 tolerance.
     const result = evaluateXBannerResolution(1900, 640);
     expect(result.aspectDiff).toBe(0.031);
     expect(result.status).toBe("ideal");
   });
 });
-
-/* ------------------------------------------------------------------ */
-/* getXAvatarOverlapMetrics                                            */
-/* ------------------------------------------------------------------ */
 
 describe("getXAvatarOverlapMetrics", () => {
   it("returns desktop geometry: 600px column, 134px avatar, 16px inset", () => {
@@ -129,10 +120,6 @@ describe("getXAvatarOverlapMetrics", () => {
   });
 });
 
-/* ------------------------------------------------------------------ */
-/* countXBioChars                                                      */
-/* ------------------------------------------------------------------ */
-
 describe("countXBioChars", () => {
   it("counts plain text one char at a time", () => {
     expect(countXBioChars("")).toBe(0);
@@ -156,10 +143,6 @@ describe("countXBioChars", () => {
     expect(countXBioChars("line one\nline two")).toBe(17);
   });
 });
-
-/* ------------------------------------------------------------------ */
-/* buildBannerTransformStyle                                           */
-/* ------------------------------------------------------------------ */
 
 describe("buildBannerTransformStyle", () => {
   it("anchors the zoom at the center focal point by default", () => {
