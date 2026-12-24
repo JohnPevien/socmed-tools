@@ -1,14 +1,5 @@
 import { platformSpecs } from "@/data/platform-specs";
 
-/**
- * Facebook page covers are authored on an 820×360 master canvas, but
- * Facebook displays different center crops per viewport:
- * - Desktop shows 820×312 (the master minus ~24px top and bottom).
- * - Mobile shows 640×360 (the master minus ~90px left and right).
- * - The intersection, 640×312, is the universal safe zone: the only
- *   region guaranteed visible everywhere.
- */
-
 export const FACEBOOK_MASTER_WIDTH = 820;
 export const FACEBOOK_MASTER_HEIGHT = 360;
 
@@ -26,13 +17,9 @@ export const FACEBOOK_MOBILE_HORIZONTAL_CROP_PX =
   (FACEBOOK_MASTER_WIDTH - FACEBOOK_MOBILE_WIDTH) / 2;
 
 export interface SafeZone {
-  /** Left edge as a fraction of the master width (0..1). */
   left: number;
-  /** Top edge as a fraction of the master height (0..1). */
   top: number;
-  /** Width as a fraction of the master width (0..1). */
   width: number;
-  /** Height as a fraction of the master height (0..1). */
   height: number;
   pixelWidth: number;
   pixelHeight: number;
@@ -41,20 +28,13 @@ export interface SafeZone {
 export interface FacebookCoverSafeZones {
   masterWidth: number;
   masterHeight: number;
-  /** Desktop-visible region of the master canvas (820×312). */
   desktop: SafeZone;
-  /** Mobile-visible region of the master canvas (640×360). */
   mobile: SafeZone;
-  /** Region visible on both viewports (640×312). */
   universal: SafeZone;
   desktopVerticalCropPx: number;
   mobileHorizontalCropPx: number;
 }
 
-/**
- * Exact normalized (0..1 fraction) rectangles for each visible region
- * inside the 820×360 master canvas. Multiply by 100 for CSS percentages.
- */
 export function computeFacebookCoverSafeZones(): FacebookCoverSafeZones {
   const masterWidth = FACEBOOK_MASTER_WIDTH;
   const masterHeight = FACEBOOK_MASTER_HEIGHT;
@@ -120,10 +100,6 @@ function aspectClose(width: number, height: number): boolean {
   );
 }
 
-/**
- * Evaluate an uploaded cover image against the Facebook desktop
- * (820×312), mobile (640×360), and 820×360 master sizes.
- */
 export function evaluateFacebookCoverDimensions(
   width: number,
   height: number,
