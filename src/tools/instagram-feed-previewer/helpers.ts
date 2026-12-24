@@ -13,15 +13,8 @@ export interface CaptionToken {
   value: string;
 }
 
-/** Instagram allows at most 30 hashtags per caption. */
 export const MAX_HASHTAGS = 30;
 
-/**
- * Active slide index after removing the slide at `removedIndex` from a list
- * that now has `keptLength` slides. Removing an earlier slide shifts the
- * active slide down one so the same slide stays selected; removing the
- * active or a later slide keeps the index, clamped to the new last slide.
- */
 export function slideIndexAfterRemoval(
   activeSlide: number,
   removedIndex: number,
@@ -35,14 +28,6 @@ export function slideIndexAfterRemoval(
 const HASHTAG_PATTERN = /#[\p{L}\p{N}_]+/gu;
 const TOKEN_SPLIT_PATTERN = /(#[A-Za-z0-9_]+|@[A-Za-z0-9_.]+)/g;
 
-/**
- * Split a caption at the Instagram "... more" fold point.
- *
- * When the caption fits within `foldAt` characters it is returned whole.
- * Otherwise the fold prefers an early newline at or before `foldAt`, then
- * the last whitespace boundary at or before `foldAt`, then a hard cut at
- * `foldAt` (a single word longer than the limit).
- */
 export function splitInstagramCaption(caption: string, foldAt: number): SplitCaptionResult {
   if (foldAt <= 0) {
     return {
@@ -74,7 +59,6 @@ export function splitInstagramCaption(caption: string, foldAt: number): SplitCap
   };
 }
 
-/** Map an Instagram feed aspect ratio to its Tailwind aspect class. */
 export function getAspectClass(ratio: string): string {
   switch (ratio) {
     case "4:5":
@@ -87,10 +71,6 @@ export function getAspectClass(ratio: string): string {
   }
 }
 
-/**
- * Tokenize caption text into plain text, `#hashtag`, and `@mention`
- * runs so the preview can style links without injecting raw HTML.
- */
 export function tokenizeInstagramCaption(text: string): CaptionToken[] {
   if (text.length === 0) return [];
 
@@ -110,7 +90,6 @@ export function tokenizeInstagramCaption(text: string): CaptionToken[] {
   return tokens;
 }
 
-/** Count `#hashtags` in a caption. Instagram caps captions at 30. */
 export function countHashtags(text: string): number {
   const matches = text.match(HASHTAG_PATTERN);
   return matches ? matches.length : 0;
