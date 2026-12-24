@@ -43,10 +43,6 @@ import {
   TIKTOK_MAX_PINNED,
 } from "./helpers";
 
-/* ------------------------------------------------------------------ */
-/* Types & defaults                                                    */
-/* ------------------------------------------------------------------ */
-
 type TikTokTheme = "light" | "dark";
 
 interface TikTokVideoTile {
@@ -174,10 +170,6 @@ const THEME_TOKENS: Record<TikTokTheme, ThemeTokens> = {
   },
 };
 
-/* ------------------------------------------------------------------ */
-/* Small building blocks                                               */
-/* ------------------------------------------------------------------ */
-
 function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
@@ -271,10 +263,6 @@ function SwitchRow({ id, label, hint, checked, onCheckedChange }: SwitchRowProps
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Phone preview                                                       */
-/* ------------------------------------------------------------------ */
-
 interface PhonePreviewProps {
   state: ToolState;
   bioAnalysis: ReturnType<typeof analyzeTikTokBio>;
@@ -309,13 +297,11 @@ function PhonePreview({ state, bioAnalysis, activeTab, onTabChange }: PhonePrevi
         fontFamily: TIKTOK_FONT,
       }}
     >
-      {/* Dynamic island */}
       <div
         aria-hidden="true"
         className="absolute left-1/2 top-[10px] z-30 h-[26px] w-[100px] -translate-x-1/2 rounded-full bg-black"
       />
 
-      {/* Status bar */}
       <div className="flex items-center justify-between px-6 pb-1 pt-3 text-[13px] font-semibold">
         <span>9:41</span>
         <span className="flex items-center gap-1.5" aria-hidden="true">
@@ -325,7 +311,6 @@ function PhonePreview({ state, bioAnalysis, activeTab, onTabChange }: PhonePrevi
         </span>
       </div>
 
-      {/* Top bar */}
       <div className="relative flex items-center px-4 py-2">
         <ArrowLeft aria-hidden="true" className="size-[22px]" />
         <span className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 items-center gap-1 text-[17px] font-bold">
@@ -338,7 +323,6 @@ function PhonePreview({ state, bioAnalysis, activeTab, onTabChange }: PhonePrevi
         </span>
       </div>
 
-      {/* Avatar, name, handle */}
       <div className="flex flex-col items-center px-6 pt-2 text-center">
         <div
           className="grid size-[96px] place-items-center overflow-hidden rounded-full text-[34px] font-bold text-white"
@@ -359,7 +343,6 @@ function PhonePreview({ state, bioAnalysis, activeTab, onTabChange }: PhonePrevi
         </p>
       </div>
 
-      {/* Stats row */}
       <div className="mx-auto mt-4 grid w-[280px] grid-cols-3 text-center">
         {[
           { value: state.following.trim() || "0", label: "Following" },
@@ -375,7 +358,6 @@ function PhonePreview({ state, bioAnalysis, activeTab, onTabChange }: PhonePrevi
         ))}
       </div>
 
-      {/* Follow / Message actions */}
       <div className="mx-6 mt-4 flex gap-2">
         <span
           className="flex h-[46px] flex-1 items-center justify-center rounded-[4px] text-[16px] font-bold text-white"
@@ -398,7 +380,6 @@ function PhonePreview({ state, bioAnalysis, activeTab, onTabChange }: PhonePrevi
         </span>
       </div>
 
-      {/* Bio (clipped at 5 lines, as TikTok renders it) */}
       <div className="px-8 pt-3 text-center">
         {visibleBioLines.length > 0 ? (
           <p className="whitespace-pre-wrap text-[13px] leading-[1.35]" style={{ color: theme.text }}>
@@ -415,7 +396,6 @@ function PhonePreview({ state, bioAnalysis, activeTab, onTabChange }: PhonePrevi
           </p>
         ) : null}
 
-        {/* Link-in-bio: tappable only for eligible accounts */}
         {linkLabel ? (
           state.linkEligible ? (
             <p className="mt-1.5 flex items-center justify-center gap-1 text-[13px] font-bold">
@@ -429,7 +409,6 @@ function PhonePreview({ state, bioAnalysis, activeTab, onTabChange }: PhonePrevi
           )
         ) : null}
 
-        {/* Showcase / Q&A / social shortcuts */}
         {visibleIcons.length > 0 ? (
           <div className="mt-3 flex items-center justify-center gap-5">
             {visibleIcons.map(({ label, Icon }) => (
@@ -447,7 +426,6 @@ function PhonePreview({ state, bioAnalysis, activeTab, onTabChange }: PhonePrevi
         ) : null}
       </div>
 
-      {/* Profile tabs */}
       <div
         className="mt-4 flex"
         style={{ borderBottom: `1px solid ${theme.border}` }}
@@ -496,7 +474,6 @@ function PhonePreview({ state, bioAnalysis, activeTab, onTabChange }: PhonePrevi
         </button>
       </div>
 
-      {/* Video grid / liked placeholder */}
       {activeTab === "videos" ? (
         <div className="grid grid-cols-3 gap-[2px] pb-1 pt-[2px]">
           {state.videos.map((video) => (
@@ -564,17 +541,12 @@ function PhonePreview({ state, bioAnalysis, activeTab, onTabChange }: PhonePrevi
         </div>
       )}
 
-      {/* Home indicator */}
       <div className="flex justify-center pb-2 pt-3" aria-hidden="true">
         <span className="h-[5px] w-[130px] rounded-full bg-black/25 dark:bg-white/40" />
       </div>
     </div>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Tool root                                                           */
-/* ------------------------------------------------------------------ */
 
 export default function TikTokProfileBioPreviewer() {
   const previewRef = useRef<HTMLDivElement | null>(null);

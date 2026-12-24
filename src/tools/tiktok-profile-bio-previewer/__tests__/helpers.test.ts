@@ -9,10 +9,6 @@ import {
   type PinnableVideo,
 } from "../helpers";
 
-/* ------------------------------------------------------------------ */
-/* analyzeTikTokBio                                                    */
-/* ------------------------------------------------------------------ */
-
 describe("analyzeTikTokBio", () => {
   it("reports the TikTok limits of 80 characters and 5 lines", () => {
     expect(TIKTOK_BIO_MAX_CHARS).toBe(80);
@@ -45,7 +41,6 @@ describe("analyzeTikTokBio", () => {
   });
 
   it("counts newlines as characters and splits lines on them", () => {
-    // "line one" (8) + "\n" (1) + "line two" (8) = 17 chars, 2 lines.
     expect(analyzeTikTokBio("line one\nline two")).toEqual({
       charCount: 17,
       lineCount: 2,
@@ -117,10 +112,6 @@ describe("analyzeTikTokBio", () => {
   });
 });
 
-/* ------------------------------------------------------------------ */
-/* formatTikTokLinkDisplay                                             */
-/* ------------------------------------------------------------------ */
-
 describe("formatTikTokLinkDisplay", () => {
   it("strips the protocol and a leading www.", () => {
     expect(formatTikTokLinkDisplay("https://www.example.com")).toBe("example.com");
@@ -166,10 +157,6 @@ describe("formatTikTokLinkDisplay", () => {
     expect(formatTikTokLinkDisplay("example.com/some/path", 10)).toBe("example.c…");
   });
 });
-
-/* ------------------------------------------------------------------ */
-/* enforceMaxPinned                                                    */
-/* ------------------------------------------------------------------ */
 
 function videos(...pinned: boolean[]): PinnableVideo[] {
   return pinned.map((flag, index) => ({ id: `v${index + 1}`, pinned: flag }));
