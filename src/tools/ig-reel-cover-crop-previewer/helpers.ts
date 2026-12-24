@@ -31,13 +31,6 @@ function makeBox(pixelHeight: number, clampedOffsetPct: number): ReelCropBox {
   };
 }
 
-/**
- * Exact crop windows on a 1080x1920 master canvas, at a 1080px export width:
- * Reels 9:16 (1920px tall, unshifted), Home Feed 4:5 (1350px), profile grid
- * 3:4 (1440px), and classic square 1:1 (1080px). `gridOffsetPct` (0-100,
- * default 50 = centered) shifts the shorter crops within the master frame,
- * mirroring Instagram's "Edit Cover -> Profile Grid" drag.
- */
 export function computeReelCropBoxes(gridOffsetPct = 50): ReelCropBoxes {
   const clamped = clampOffsetPct(gridOffsetPct);
   return {
