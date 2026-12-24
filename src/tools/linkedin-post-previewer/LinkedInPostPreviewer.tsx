@@ -329,9 +329,6 @@ export default function LinkedInPostPreviewer() {
     slides.length > 0 ? Math.min(slideIndex, slides.length - 1) : 0;
   const currentSlide = slides[safeSlideIndex] as CarouselSlide | undefined;
 
-  // Keep the Pages text in sync when the slide count changes externally
-  // (add/remove/upload/reset). While the field is cleared mid-edit the
-  // count does not change, so this does not fight the user's typing.
   useEffect(() => {
     setPagesInput(String(slides.length));
   }, [slides.length]);

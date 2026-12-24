@@ -1,13 +1,5 @@
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
-/**
- * Lazy PDF page rasterizer for LinkedIn document carousels.
- *
- * This module is imported dynamically by the upload handler, so pdfjs-dist
- * (and its worker) only load when a user actually drops a PDF. Pages render
- * to JPEG data URLs at about 1080px wide, capped at MAX_SLIDES pages.
- */
-
 export const PDF_MAX_PAGES = 20;
 export const PDF_TARGET_WIDTH = 1080;
 
@@ -18,7 +10,6 @@ export interface PdfPageImage {
   height: number;
 }
 
-/** 1-based page numbers to render: every page, capped at `maxPages`. */
 export function pdfPagesToRender(numPages: number, maxPages = PDF_MAX_PAGES): number[] {
   if (!Number.isFinite(numPages) || numPages <= 0) return [];
   const capped = Math.min(Math.floor(numPages), Math.max(Math.floor(maxPages), 0));
