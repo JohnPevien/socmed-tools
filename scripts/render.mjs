@@ -1,5 +1,3 @@
-// Usage: node scripts/render.mjs brands/<brand>/posts/<slug>/index.html
-// Saves each .slide as out/01.png, 02.png, ... plus out/preview.jpg. Exits 1 if it finds a problem.
 import { mkdir, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -26,7 +24,6 @@ try {
   if (!slides.length) throw new Error(`No element with class "slide" in ${file}`);
 
   await mkdir(out, { recursive: true });
-  // A shorter re-render must not leave old slides behind.
   for (const name of await readdir(out)) if (/^\d+\.png$/.test(name)) await rm(path.join(out, name));
 
   const images = [];
