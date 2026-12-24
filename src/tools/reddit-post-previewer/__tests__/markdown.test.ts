@@ -105,7 +105,6 @@ describe("parseInlineTokens", () => {
         children: [{ type: "text", text: "click" }],
       },
     ]);
-    // A ")" inside the URL ends the link early; the href stays null either way.
     expect(parseInlineTokens("[click](javascript:alert(1))")).toEqual([
       {
         type: "link",

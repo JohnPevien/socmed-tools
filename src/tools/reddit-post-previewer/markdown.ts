@@ -16,7 +16,6 @@ export type MarkdownBlock =
 
 const SAFE_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
 
-/** True only for absolute http/https/mailto URLs with no embedded whitespace. */
 export function isSafeUrl(rawUrl: string): boolean {
   const url = rawUrl.trim();
   if (!url || /\s/.test(url)) return false;
@@ -99,7 +98,7 @@ export function parseInlineTokens(text: string): InlineToken[] {
         textStart = cursor;
         continue;
       }
-      cursor += 2; // unmatched "**" stays literal; don't reinterpret the second "*"
+      cursor += 2;
       continue;
     } else if (char === "~" && text.startsWith("~~", cursor)) {
       const parsed = parseDelimited(text, cursor, "~~");

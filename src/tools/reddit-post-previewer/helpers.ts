@@ -30,7 +30,6 @@ function segmentAfter(input: string, marker: string): string | null {
   }
 }
 
-/** Strip `r/`, `/r/…/`, `#`, whitespace, or a full reddit.com URL to the bare subreddit name. */
 export function normalizeSubreddit(input: string): string {
   const trimmed = input.trim();
   if (/^https?:\/\//i.test(trimmed)) {
@@ -43,7 +42,6 @@ export function normalizeSubreddit(input: string): string {
   return withoutPrefix.split("/")[0].trim().replace(/\s+/g, "");
 }
 
-/** Strip `u/`, `/u/…/`, leading `@`/`#`, whitespace, or a full reddit.com URL to the bare username. */
 export function normalizeRedditUser(input: string): string {
   const trimmed = input.trim();
   if (/^https?:\/\//i.test(trimmed)) {
@@ -61,7 +59,6 @@ function formatScaled(value: number): string {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
-/** Reddit-style compact score: 950 -> "950", 1400 -> "1.4k", 2_340_000 -> "2.3m". */
 export function formatRedditScore(value: number): string {
   if (!Number.isFinite(value)) return "0";
   const truncated = Math.trunc(value);
@@ -72,7 +69,6 @@ export function formatRedditScore(value: number): string {
   return `${sign}${formatScaled(absolute / 1_000_000)}m`;
 }
 
-/** Hostname for display (e.g. a link-post domain pill); "" when unparsable. */
 export function getLinkDomain(url: string): string {
   const trimmed = url.trim();
   if (!trimmed) return "";
