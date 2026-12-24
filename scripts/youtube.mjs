@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,6 +34,8 @@ export const toTranscript = (lines) => {
     .join("\n\n");
 };
 
+const oneLine = (text) => String(text).replace(/\s+/g, " ");
+
 const run = (args, options) => {
   const { status, stdout, error } = spawnSync("uvx", ["--exclude-newer", "3 days", ...args], {
     encoding: "utf8",
@@ -44,7 +46,7 @@ const run = (args, options) => {
   });
   if (error?.code === "ENOENT") throw new Error("uv is not installed: https://docs.astral.sh/uv/getting-started/installation/");
   if (error) throw error;
-  if (status) throw new Error(`${args.find((a) => !a.startsWith("-"))} failed, see the message above`);
+  if (status !== 0) throw new Error(`${args.find((a) => !a.startsWith("-"))} failed, see the message above`);
   return stdout;
 };
 const ytDlp = (...args) => run(["yt-dlp[default]@latest", "--js-runtimes", "node", "--no-playlist", "--no-warnings", ...args]);
@@ -82,9 +84,9 @@ const main = (id, brand, whisper) => {
     mkdirSync(folder, { recursive: true });
     writeFileSync(
       file,
-      `# ${info.title}
+      `# ${oneLine(info.title)}
 
-- Channel: ${info.channel}
+- Channel: ${oneLine(info.channel)}
 - Published: ${info.upload_date?.replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3")}
 - URL: ${info.webpage_url}
 - Transcript: ${captions ? `YouTube captions (${captions})` : "Whisper turbo"}
@@ -104,7 +106,7 @@ ${transcript}
   }
 };
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const [id, brand] = args.filter((a) => a !== "--whisper");
   try {

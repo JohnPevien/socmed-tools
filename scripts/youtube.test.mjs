@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { test } from "node:test";
 import { captionLines, isBrandFolder, isVideoId, pickCaptions, toTranscript } from "./youtube.mjs";
 
@@ -33,4 +37,13 @@ test("groups captions into one paragraph per minute", () => {
     { tStartMs: 3725000, segs: [{ utf8: "Bye" }] },
   ];
   assert.equal(toTranscript(captionLines({ events })), "[0:00] Hello there again friend\n\n[62:00] Bye");
+});
+
+test("runs when started through a linked folder", (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), "youtube-test-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  symlinkSync(path.resolve("scripts"), path.join(dir, "link"), "junction");
+  const { status, stderr } = spawnSync(process.execPath, [path.join(dir, "link", "youtube.mjs")], { encoding: "utf8" });
+  assert.equal(status, 1);
+  assert.match(stderr, /Usage/);
 });
