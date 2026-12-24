@@ -14,14 +14,12 @@ export interface PodcastCoverChecks {
   format: boolean;
 }
 
-/** MIME types accepted by Apple Podcasts and Spotify for cover art. */
 export const PODCAST_COVER_ACCEPTED_MIME_TYPES = [
   "image/png",
   "image/jpeg",
   "image/webp",
 ] as const;
 
-/** File extensions accepted as a fallback when the MIME type is missing. */
 export const PODCAST_COVER_ACCEPTED_EXTENSIONS = [
   "png",
   "jpg",
@@ -51,12 +49,6 @@ function normalizeExtension(fileName: unknown): string {
   return trimmed.slice(dotIndex + 1);
 }
 
-/**
- * Whether a cover file's format is publishable: PNG, JPG/JPEG, or WebP.
- * The MIME type is checked first; the filename extension (`.png`, `.jpg`,
- * `.jpeg`, `.webp`) is the fallback when the MIME type is missing or
- * unrecognised. GIF, SVG, and every other format are rejected.
- */
 export function isAcceptedPodcastFormat(
   mimeType: string | null | undefined,
   fileName?: string | null,
@@ -65,7 +57,6 @@ export function isAcceptedPodcastFormat(
   return ACCEPTED_EXTENSION_SET.has(normalizeExtension(fileName));
 }
 
-/** Optional format input for {@link evaluatePodcastCoverSpecs}. */
 export type PodcastCoverFormatOption =
   | boolean
   | {
@@ -104,16 +95,6 @@ const PREVIEW_SIZE_LABELS: Record<number, { label: string; context: string }> = 
   40: { label: "Mini-Player", context: "Sticky bottom player bar & CarPlay/watchOS" },
 };
 
-/**
- * Check a podcast cover against the Apple Podcasts / Spotify rules:
- * exact 1:1 squareness, a 1400×1400 minimum, the recommended 3000×3000
- * ideal size, a 10 MB maximum file size, and a PNG/JPG/WebP format.
- *
- * The optional `formatOption` folds format validity into the verdict:
- * an unsupported format always yields `"invalid"` with an explicit
- * format issue, even when every dimensional check passes. Omitting it
- * preserves the format-agnostic dimensional verdict.
- */
 export function evaluatePodcastCoverSpecs(
   width: number,
   height: number,
@@ -179,13 +160,6 @@ export function evaluatePodcastCoverSpecs(
   };
 }
 
-/**
- * Effective publishing audit for a dropped/uploaded cover: evaluates the
- * dimensional and file-size rules together with the file's format, so an
- * unsupported format (for example a GIF at 3000×3000) is always `"invalid"`.
- * Pass either a precomputed `formatOk` boolean or the file's MIME type and
- * filename, which are checked with {@link isAcceptedPodcastFormat}.
- */
 export function computeEffectiveAudit(
   width: number,
   height: number,
@@ -207,7 +181,6 @@ export function computeEffectiveAudit(
   );
 }
 
-/** Labels for every size in the legibility ladder, in ladder order. */
 export function getPreviewSizeScaleLabels(): PreviewSizeLabel[] {
   return platformSpecs.podcast.cover.previewSizes.map((size) => {
     const known = PREVIEW_SIZE_LABELS[size];
@@ -220,7 +193,6 @@ export function getPreviewSizeScaleLabels(): PreviewSizeLabel[] {
   });
 }
 
-/** Human-readable byte size, e.g. `1.5 MB`. */
 export function formatFileSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
   const units = ["B", "KB", "MB", "GB"];

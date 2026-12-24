@@ -96,7 +96,6 @@ interface MockProps {
   showOverlays: boolean;
 }
 
-/** Small black square with a white "E", as shown for explicit episodes. */
 function ExplicitBadge({ px }: { px: number }) {
   return (
     <span
@@ -125,11 +124,6 @@ interface CoverArtProps {
   roundedClassName?: string;
 }
 
-/**
- * One cover render at an exact pixel size. When overlays are on it draws
- * the rounded-corner clip, the outer 5% trim margin, and the bottom-left
- * explicit-badge zone on top of the artwork.
- */
 function CoverArt({
   src,
   title,
@@ -205,7 +199,6 @@ function CoverArt({
   );
 }
 
-/** Spotify dark mockup: Now Playing, library rows at 64×64, mini-player at 40×40. */
 function SpotifyMock(props: MockProps) {
   const { image, showTitle, hostName, episodeTitle, episodeDuration, category, explicit, stressMode, showOverlays } = props;
   return (
@@ -284,7 +277,6 @@ function SpotifyMock(props: MockProps) {
   );
 }
 
-/** Apple Podcasts mockup: Top Charts grid, Up Next rows at 64×64, mini-player at 40×40. */
 function AppleMock(props: MockProps & { theme: ThemeMode }) {
   const { image, showTitle, hostName, episodeTitle, episodeDuration, category, explicit, stressMode, showOverlays, theme } = props;
   const dark = theme === "dark";
@@ -353,7 +345,6 @@ function AppleMock(props: MockProps & { theme: ThemeMode }) {
   );
 }
 
-/** Exact-pixel legibility ladder built from `platformSpecs.podcast.cover.previewSizes`. */
 function SizeLadder(props: MockProps) {
   const labels = getPreviewSizeScaleLabels();
   return (
@@ -763,6 +754,4 @@ export default function PodcastCoverPreviewer() {
     />
   );
 }
-
-
 
