@@ -2,7 +2,9 @@
 
 The user gives you a post script, pasted or as a file. You turn it into finished images: one image for a single post, several for a carousel. Work straight through to the finished images; the user reviews those.
 
-The React app in `src/` is separate. Touch it only when asked about the app.
+When the user gives a YouTube link instead, follow `guides/youtube.md`: it turns the video into written posts and a short video script.
+
+The React app in `src/` is separate. Touch it only when asked about the app. It is a public static site, so its tools run entirely in the browser: no server, database, account or API key. Anything that needs a local program or an API key belongs in `scripts/`, run by each user on their own machine with their own key.
 
 ## Steps
 
