@@ -1,16 +1,3 @@
-/**
- * Pure helpers for the X (Tweet) Post Previewer.
- *
- * `countXCharacters` applies X's t.co rule: every URL counts as a fixed
- * 23 characters regardless of its real length. `tokenizeXText` splits post
- * text into plain / hashtag / mention / URL tokens so the preview can
- * highlight entities with React nodes (never innerHTML).
- * `calculatePollPercentages` normalizes vote counts to integer percentages
- * that sum to exactly 100 (largest-remainder method), or all zeros when
- * there are no votes. `formatCompactCount` renders X-style counts
- * (999, 1.2K, 4.5M, 2.3B).
- */
-
 export const X_URL_LENGTH = 23;
 
 const URL_PATTERN = /https?:\/\/[^\s]+/g;
@@ -23,17 +10,13 @@ export interface XTextToken {
   value: string;
 }
 
-/** Strip trailing sentence punctuation X would not treat as part of a URL. */
 function trimUrlPunctuation(url: string): string {
   let end = url.length;
   while (end > 0 && /[.!?,;:]/.test(url[end - 1])) end -= 1;
-  // A trailing ")" closes surrounding prose, not the URL, unless the URL
-  // itself opens a parenthesis.
   if (url[end - 1] === ")" && !url.slice(0, end).includes("(")) end -= 1;
   return url.slice(0, end);
 }
 
-/** Count characters the way X does: each URL counts as 23 characters. */
 export function countXCharacters(text: string): number {
   if (!text) return 0;
   let count = 0;
@@ -49,12 +32,6 @@ export function countXCharacters(text: string): number {
   return count;
 }
 
-/**
- * Split post text into plain, hashtag, mention, and URL tokens.
- * URLs win over hashtags/mentions inside them (a `#fragment` in a URL
- * stays part of the URL token). Concatenating all token values always
- * reproduces the input exactly.
- */
 export function tokenizeXText(text: string): XTextToken[] {
   if (!text) return [];
   const tokens: XTextToken[] = [];
@@ -84,12 +61,6 @@ export interface PollVoteOption {
   votes: number;
 }
 
-/**
- * Normalize vote counts to integer percentages summing to exactly 100
- * (largest-remainder method so ties break deterministically toward the
- * earlier option). Returns all zeros when the total vote count is 0.
- * Accepts raw counts or `{ votes }` option objects.
- */
 export function calculatePollPercentages(
   options: readonly (number | PollVoteOption)[],
 ): number[] {
@@ -114,10 +85,6 @@ export function calculatePollPercentages(
   return percentages;
 }
 
-/**
- * Format a count X-style: 999 -> "999", 1200 -> "1.2K", 4_500_000 ->
- * "4.5M", 2_300_000_000 -> "2.3B". Negative or non-finite input is "0".
- */
 export function formatCompactCount(n: number): string {
   if (!Number.isFinite(n) || n <= 0) return "0";
   const units = ["", "K", "M", "B", "T"];

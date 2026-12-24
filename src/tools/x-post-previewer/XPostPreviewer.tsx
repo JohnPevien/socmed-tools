@@ -31,10 +31,6 @@ import {
   tokenizeXText,
 } from "./helpers";
 
-/* ------------------------------------------------------------------ */
-/* Types & defaults                                                    */
-/* ------------------------------------------------------------------ */
-
 type XTheme = "light" | "dim" | "dark";
 type VerifiedKind = "none" | "blue" | "gold" | "gray";
 type AttachmentType = "none" | "images" | "poll" | "quote" | "link-card";
@@ -199,10 +195,6 @@ const DEFAULT_STATE: XPostState = {
   activeTweetId: FIRST_TWEET_ID,
 };
 
-/* ------------------------------------------------------------------ */
-/* Small preview primitives                                            */
-/* ------------------------------------------------------------------ */
-
 function VerifiedBadge({ kind, size = 18 }: { kind: VerifiedKind; size?: number }) {
   if (kind === "none") return null;
   const color = VERIFIED_COLORS[kind];
@@ -275,7 +267,6 @@ function formatHandle(handle: string): string {
   return clean ? `@${clean}` : "";
 }
 
-/** Render post text with #hashtags, @mentions, and URLs in X accent blue. */
 function RichText({ text }: { text: string }) {
   const tokens = tokenizeXText(text);
   return (
@@ -556,10 +547,6 @@ function EngagementRow({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Tweet preview (one row in the thread)                               */
-/* ------------------------------------------------------------------ */
-
 function TweetPreview({
   state,
   tweet,
@@ -635,10 +622,6 @@ function TweetPreview({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Control helpers                                                     */
-/* ------------------------------------------------------------------ */
-
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3 rounded-lg border bg-card p-3">
@@ -701,10 +684,6 @@ function parseCount(raw: string): number {
   const value = Number.parseInt(raw, 10);
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
-
-/* ------------------------------------------------------------------ */
-/* Main tool component                                                 */
-/* ------------------------------------------------------------------ */
 
 export default function XPostPreviewer() {
   const { state, setState, updateField, reset, buildShareLink } =

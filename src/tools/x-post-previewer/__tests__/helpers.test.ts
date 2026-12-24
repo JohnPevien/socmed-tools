@@ -6,10 +6,6 @@ import {
   tokenizeXText,
 } from "../helpers";
 
-/* ------------------------------------------------------------------ */
-/* countXCharacters                                                    */
-/* ------------------------------------------------------------------ */
-
 describe("countXCharacters", () => {
   it("counts plain text one char at a time", () => {
     expect(countXCharacters("")).toBe(0);
@@ -42,10 +38,6 @@ describe("countXCharacters", () => {
     expect(countXCharacters("#café")).toBe(5);
   });
 });
-
-/* ------------------------------------------------------------------ */
-/* tokenizeXText                                                       */
-/* ------------------------------------------------------------------ */
 
 describe("tokenizeXText", () => {
   it("returns an empty array for empty text", () => {
@@ -137,10 +129,6 @@ describe("tokenizeXText", () => {
   });
 });
 
-/* ------------------------------------------------------------------ */
-/* calculatePollPercentages                                            */
-/* ------------------------------------------------------------------ */
-
 describe("calculatePollPercentages", () => {
   it("returns all zeros when there are no votes", () => {
     expect(calculatePollPercentages([0, 0])).toEqual([0, 0]);
@@ -189,10 +177,6 @@ describe("calculatePollPercentages", () => {
     expect(calculatePollPercentages([-5, 50, Number.NaN])).toEqual([0, 100, 0]);
   });
 });
-
-/* ------------------------------------------------------------------ */
-/* formatCompactCount                                                  */
-/* ------------------------------------------------------------------ */
 
 describe("formatCompactCount", () => {
   it("formats small counts as plain integers", () => {
