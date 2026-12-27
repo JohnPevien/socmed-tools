@@ -1,0 +1,663 @@
+{
+  "baselines": {
+    "recorded-main": {
+      "commit": "124d973ff8bf1a2cdef4f5e4d5e1e6ad3fa288a3",
+      "absent": [
+        "threads-post-previewer",
+        "instagram-feed-previewer",
+        "linkedin-post-previewer",
+        "bluesky-mastodon-previewer",
+        "youtube-community-previewer",
+        "facebook-post-previewer",
+        "reddit-post-previewer",
+        "x-profile-banner-previewer",
+        "facebook-page-cover-previewer",
+        "youtube-channel-banner-previewer",
+        "linkedin-profile-banner-previewer",
+        "threads-bluesky-profile-previewer",
+        "tiktok-profile-bio-previewer",
+        "instagram-grid-previewer",
+        "creator-profile-banners-previewer",
+        "short-video-safe-zone-previewer",
+        "ig-reel-cover-crop-previewer",
+        "stories-safe-zone-previewer",
+        "youtube-thumbnail-previewer",
+        "podcast-cover-previewer",
+        "og-share-card-previewer",
+        "meta-tiktok-ad-previewer"
+      ]
+    },
+    "base-main": {
+      "commit": "98f5e347315d7f71189e9e63fd9461f6fee06c95",
+      "absent": [
+        "threads-post-previewer",
+        "instagram-feed-previewer",
+        "linkedin-post-previewer",
+        "bluesky-mastodon-previewer",
+        "youtube-community-previewer",
+        "facebook-post-previewer",
+        "reddit-post-previewer",
+        "x-profile-banner-previewer",
+        "facebook-page-cover-previewer",
+        "youtube-channel-banner-previewer",
+        "linkedin-profile-banner-previewer",
+        "threads-bluesky-profile-previewer",
+        "tiktok-profile-bio-previewer",
+        "instagram-grid-previewer",
+        "creator-profile-banners-previewer",
+        "short-video-safe-zone-previewer",
+        "ig-reel-cover-crop-previewer",
+        "stories-safe-zone-previewer",
+        "youtube-thumbnail-previewer",
+        "podcast-cover-previewer",
+        "og-share-card-previewer",
+        "meta-tiktok-ad-previewer"
+      ]
+    },
+    "recorded-foundation": {
+      "commit": "d2cf64e6b4582d7bd86b289edd7dfc5d199bbac9",
+      "absent": [
+        "google-serp-og-previewer",
+        "chat-link-bubble-previewer",
+        "exportable-bio-page-generator",
+        "utm-qr-builder"
+      ]
+    },
+    "base-foundation": {
+      "commit": "f1300653790dc3928872c21687b51b2795790eb2",
+      "absent": [
+        "google-serp-og-previewer",
+        "chat-link-bubble-previewer",
+        "exportable-bio-page-generator",
+        "utm-qr-builder"
+      ]
+    }
+  },
+  "results": [
+    {
+      "pr": 4,
+      "tool": "threads-post-previewer",
+      "head": "e4660a80643ea0901cd12e2475661ef9f78e55f6",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 71,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "preview header shows the new handle",
+          "preview body shows the new post text",
+          "feature assertions ran"
+        ],
+        "before": "Light\nDark\nMobile · 390\nDesktop · 560\nD\ndesigndaily\nDesign\n2h\n\nShipping day! We rebuilt our design system from scratch — faster, accessible, and honestly kind of beautiful. Huge thanks to @alexrivera for the pair sessions. #buildinpublic #d",
+        "after": "Light\nDark\nMobile · 390\nDesktop · 560\nQ\nqx482studio\nDesign\n2h\n\nKite rehearsal notes QX482 are pinned for the crew briefing\n\n1.2K\n96\n214\n58\nA\nalexrivera\n1h\n\nThis is exactly the energy I needed today. Saving this for the whole team."
+      }
+    },
+    {
+      "pr": 5,
+      "tool": "instagram-feed-previewer",
+      "head": "9a2365a13cc40aea0220b4d7c82f2b6d023aa419",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 61,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "preview header shows the new username",
+          "preview caption shows the new sentence",
+          "feature assertions ran"
+        ],
+        "before": "Light\nDark\nFolded\nExpanded\nCaption lock applies to PNG exports.\nY\nyour.account\n\nNo image yet\n\nUpload media to fill this slide\n\nLiked by alex and others\n\nView all 42 comments\n\nyour.account Golden hour over the bay — no filter needed. Shot on",
+        "after": "Light\nDark\nFolded\nExpanded\nCaption lock applies to PNG exports.\nQ\nqx739studio\n\nNo image yet\n\nUpload media to fill this slide\n\nLiked by alex and others\n\nView all 42 comments\n\nqx739studio Harbor lanterns at dusk QX739 glow over the paper boats\n\n2 HOURS AGO"
+      }
+    },
+    {
+      "pr": 6,
+      "tool": "linkedin-post-previewer",
+      "head": "0b23ca4c7c73ae155d53522e333b41ee6646eb51",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 93,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "preview header shows the new author name",
+          "preview document header shows the new title",
+          "feature assertions ran"
+        ],
+        "before": "Desktop\nMobile\nLight\nDark\nFolded\nExpanded\nPreview folded — click …see more in the post to expand.\nMC\nMaya Chen\n2nd\n\nStaff Product Designer | Building calm onboarding flows for distributed teams\n\n2h\n•\nAnyone\n\nFollow\nI rewrote our onboarding ",
+        "after": "Desktop\nMobile\nLight\nDark\nFolded\nExpanded\nPreview folded — click …see more in the post to expand.\nQQ\nQuinn QX614\n2nd\n\nStaff Product Designer | Building calm onboarding flows for distributed teams\n\n2h\n•\nAnyone\n\nFollow\nI rewrote our onboarding flow over one weekend and measured everything.\nActivation jumped 38% in two weeks while setup tickets fell by a third."
+      }
+    },
+    {
+      "pr": 7,
+      "tool": "bluesky-mastodon-previewer",
+      "head": "e83100e5ec3890f695337d0c45579ac423462280",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 55,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "preview shows the new display name",
+          "preview shows the new post text",
+          "feature assertions ran"
+        ],
+        "before": "Bluesky\nMastodon\nTheme\nLight\nDim\nDark\nSide by side\nAR\n\nAlice Rivera\n@alice.bsky.social\n· 2h\n\nShipping our fediverse launch today! 🎉 Huge thanks to @alice.bsky.social and the whole community — details at https://example.com/launch #BuildInP",
+        "after": "Bluesky\nMastodon\nTheme\nLight\nDim\nDark\nSide by side\nQQ\n\nQuinn QX517\n@alice.bsky.social\n· 2h\n\nSignal flags QX517 mark the ridge trail for the dawn crew\n\n128\n342\n1.2K"
+      }
+    },
+    {
+      "pr": 8,
+      "tool": "youtube-community-previewer",
+      "head": "b3e1424b461dc5e9a141dd902ec05cb5a30d094c",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 59,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "preview header shows the new channel name",
+          "preview poll shows the new option label",
+          "feature assertions ran"
+        ],
+        "before": "Light\nDark\nDesktop · 612px\nMobile · 390px\nP\n\nPixel Forge\n\n2 hours ago\n\nBig news, everyone — our biggest series yet just passed 2 million views! 🎉\n\nThank you for making this possible. New episodes drop every Friday, and this week we're goin",
+        "after": "Light\nDark\nDesktop · 612px\nMobile · 390px\nQ\n\nQX808 Studio\n\n2 hours ago\n\nBig news, everyone — our biggest series yet just passed 2 million views! 🎉\n\nThank you for making this possible. New episodes drop every Friday, and this week we're going behind the scenes of the studio build. Members get early access plus… Read more\n\nQX808 Wednesday premiere\nFriday prem"
+      }
+    },
+    {
+      "pr": 9,
+      "tool": "facebook-post-previewer",
+      "head": "c9390af258230098b362386725bad1836ade4fb8",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 68,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Link card is selected",
+          "preview header shows the new page name",
+          "preview link card shows the new link title",
+          "feature assertions ran"
+        ],
+        "before": "Light\nDark\nDesktop 540px\nMobile 390px\nGH\n\nGolden Hour Studio\n\n2h\n·\n\nWe opened the studio doors at sunrise, chased the last of the golden light down to the harbor, and somehow fit an entire morning of coffee, film swaps, and laughter into a ",
+        "after": "Light\nDark\nDesktop 540px\nMobile 390px\nQS\n\nQX344 Studio\n\n2h\n·\n\nWe opened the studio doors at sunrise, chased the last of the golden light down to the harbor, and somehow fit an entire morning of coffee, film swaps, and laughter into a single roll. Every frame from today's walk is in this set — the quiet streets before the rush, the boats still bobbing in plac"
+      },
+      "pointerTimeout": "Error: TimeoutError: No element matches selector \"main >> #fb-link-title\" (waited 10000 ms)",
+      "pointerRetest": "PASS facebook-post-previewer {\"checks\":[\"unused test origin\",\"search opens tool\",\"sidebar opens tool\",\"direct URL opens tool\",\"Link card is selected\",\"preview header shows the new page name\",\"preview link card shows the new link title\",\"feature assertions ran\"],\"before\":\"Light\\nDark\\nDesktop 540px\\nMobile 390px\\nGH\\n\\nGolden Hour Studio\\n\\n2h\\n·\\n\\nWe opened the studio doors at sunrise, chased the last of the golden light down to the harbor, and somehow fit an entire morning of coffee, film swaps, and laughter into a \",\"after\":\"Light\\nDark\\nDesktop 540px\\nMobile 390px\\nQS\\n\\nQX344 Studio\\n\\n2h\\n·\\n\\nWe opened the studio doors at sunrise, chased the last of the golden light down to the harbor, and somehow fit an entire morning of coffee, film swaps, and laughter into a single roll. Every frame from today's walk is in this set — the quiet streets before the rush, the boats still bobbing in plac\"}"
+    },
+    {
+      "pr": 10,
+      "tool": "reddit-post-previewer",
+      "head": "0ef0c1116a724bf05088c1a0bc74be5aa4b27afc",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 64,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "preview header shows the new subreddit",
+          "preview heading shows the new title",
+          "feature assertions ran"
+        ],
+        "before": "Card\nClassic\nCompact\nFeed collapsed\nExpanded\nLight\nDark\nW\nr/webdev\n• Posted by\nF\nu/frontenddev\n• 3 hr. ago\nShowcase: I built a tiny Markdown-driven post previewer\nShowcase\nOC\nWhat changed\n\nI rebuilt the settings panel with zero new dependen",
+        "after": "Card\nClassic\nCompact\nFeed collapsed\nExpanded\nLight\nDark\nQ\nr/qx210builds\n• Posted by\nF\nu/frontenddev\n• 3 hr. ago\nQX210 bench notes for tiny preview tools\nShowcase\nOC\nWhat changed\n\nI rebuilt the settings panel with zero new dependencies and one regrettable regex a small parser instead.\n\nSafe Markdown rendering as React nodes\nnpm test covers the parser and help"
+      }
+    },
+    {
+      "pr": 11,
+      "tool": "x-profile-banner-previewer",
+      "head": "e55da0ac2dcdea66c3bdf5fb19efdfa790f67886",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 59,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Preview shows the new display name",
+          "Preview shows the new handle",
+          "Preview shows both gold verified badges",
+          "feature assertions ran"
+        ],
+        "before": "Viewport\nDesktop\nMobile\nSide-by-Side\nTheme\nLight\nDim\nLights Out\nSafe-Zone Overlay\n\nYour Name\n\n@yourhandle\n\n1500 X 500 HEADER\n\nTop-edge exclusion\nAvatar covers\nText / logo safe area\nYN\n\nYour Name\n\n@yourhandle\n\nFollow\n\nBuilding in public. Pre",
+        "after": "Viewport\nDesktop\nMobile\nSide-by-Side\nTheme\nLight\nDim\nLights Out\nSafe-Zone Overlay\n\nZebra Quinn Verify\n\n@zebraquinnverify\n\n1500 X 500 HEADER\n\nTop-edge exclusion\nAvatar covers\nText / logo safe area\nZQ\n\nZebra Quinn Verify\n\n@zebraquinnverify\n\nFollow\n\nBuilding in public. Previewing my 1500x500 header before it goes live.\n\nSan Francisco, CA\nexample.com\nJoined Marc"
+      }
+    },
+    {
+      "pr": 12,
+      "tool": "facebook-page-cover-previewer",
+      "head": "47255cfd5459ca7bc3aaf9f6da87e6992fa17e5a",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 51,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Preview shows the new page name",
+          "Preview shows the new primary button",
+          "Master map shows the universal safe zone label",
+          "feature assertions ran"
+        ],
+        "before": "Compare (Desktop + Mobile)\nDesktop Wide (820×312)\nMobile Narrow (640×360)\nSafe-Zone Master Map\nSafe-zone overlay\nLight\nDark\n\nDESKTOP · 820×312 WIDE\n\nUpload a cover photo\n820×360 master recommended · keep key content in the center 640×312\nUn",
+        "after": "Compare (Desktop + Mobile)\nDesktop Wide (820×312)\nMobile Narrow (640×360)\nSafe-Zone Master Map\nSafe-zone overlay\nLight\nDark\n\nSAFE-ZONE MASTER MAP · 820×360 MASTER CANVAS\n\nUpload a cover photo\n820×360 master recommended · keep key content in the center 640×312\nDesktop visible 820×312\nMobile visible 640×360\nUniversal safe 640×312 — keep text & logos here\nProfi"
+      }
+    },
+    {
+      "pr": 13,
+      "tool": "youtube-channel-banner-previewer",
+      "head": "e8844b704dd198e5dac6c9c24baf33f9b0fa45b5",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 57,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Desktop preview shows the new channel name",
+          "Desktop preview shows the formatted handle",
+          "feature assertions ran"
+        ],
+        "before": "Safe-area map\nDesktop\nMobile\nTV\nAll devices\nDark\nSafe area 1546 × 423 centered\nYour Channel\n@YourChannel · 2560 × 1440 channel art\nTV 2560×1440\nDesktop 2560×423\nTablet 1855×423\nMobile safe 1546×423\nTV 2560×1440\nDesktop 2560×423\nTablet 1855×",
+        "after": "Safe-area map\nDesktop\nMobile\nTV\nAll devices\nDark\nSafe area 1546 × 423 centered\nYouTube\nSearch\nT\nTidal Harbor Verify\n@tidalharborverify · 2560 × 1440 channel art\nT\n\nTidal Harbor Verify\n\n@tidalharborverify · 128K subscribers · 342 videos\n\nWeekly videos on technology, creativity, and building things people love. New uploads every Tuesday and Friday.\n\nSubscribe\n"
+      }
+    },
+    {
+      "pr": 14,
+      "tool": "linkedin-profile-banner-previewer",
+      "head": "84e2a73c9483e991733710a210d1ac5431f9d168",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 62,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Preview shows the new headline",
+          "Preview shows the hiring frame badge",
+          "feature assertions ran"
+        ],
+        "before": "Viewport\nDesktop\nMobile\nSide-by-side\nSafe zones\nTheme\nLight\nDark\n1584 × 396 banner\nPhoto · desktop\nPhoto · mobile\nEdit button\nUniversal safe zone\nAR\n#OPENTOWORK\nAlex Rivera\n• she/her\n\nProduct Designer at Northwind Labs | Building calm, acce",
+        "after": "Viewport\nDesktop\nMobile\nSide-by-side\nSafe zones\nTheme\nLight\nDark\n1584 × 396 banner\nPhoto · desktop\nPhoto · mobile\nEdit button\nUniversal safe zone\nAR\n#HIRING\nAlex Rivera\n• she/her\n\nTidal Harbor designer verifying banner safe zones\n\nN\nNorthwind Labs\n•\nC\nCollege for Creative Studies\nAustin, Texas\n•\nalexrivera.design\n12,480 followers\n•\n500+ connections\nOpen to\nC"
+      }
+    },
+    {
+      "pr": 15,
+      "tool": "threads-bluesky-profile-previewer",
+      "head": "ca8a1edc005ceebff3312b7d0daa5f4a14503ba5",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 52,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Bluesky preview shows the new bio",
+          "Bluesky preview shows the formatted handle",
+          "feature assertions ran"
+        ],
+        "before": "PLATFORM\nThreads\nBluesky\nSide-by-Side\nTHEME\nLight\nDark\nVIEWPORT\nMobile · 375\nDesktop · 560\n375px mobile\nApply Brand\nJordan Rivera\n@jordancreates\nthreads.net\nJR\n\nPhotographer & weekend hiker. Sharing trail notes, film scans, and the occasion",
+        "after": "PLATFORM\nThreads\nBluesky\nSide-by-Side\nTHEME\nLight\nDark\nVIEWPORT\nMobile · 375\nDesktop · 560\n375px mobile\nApply Brand\nSafe zone · 1500 × 500\n1500 × 500 · 3:1\nJR\nFollow\nJordan Rivera\n\ntidalharbor.bsky.social\n\nTidal harbor walks and film scans on weekends\n\njordanrivera.dev\n\n1,204 Posts\n12.4K Followers\n342 Following\n\nStarter Pack\nPhotography\nTravel\nPosts\nReplies\n"
+      }
+    },
+    {
+      "pr": 16,
+      "tool": "tiktok-profile-bio-previewer",
+      "head": "0920f5b521f555111a6386bea6497651eb4fbae9",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 68,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Phone preview shows the first bio line",
+          "Grid tile shows the new cover title",
+          "feature assertions ran"
+        ],
+        "before": "Theme\nLight\nDark\nClickable bio link (1,000+ followers / Business)\nTappable link\n2/3 pinned · 6/ 12 videos\n9:41\nmaya.creates\nMC\n\nMaya Chen\n\n@maya.creates\n\n312\n\nFollowing\n\n248.6K\n\nFollowers\n\n4.2M\n\nLikes\n\nFollow\nMessage\n\nCreator tips & NYC vlo",
+        "after": "Theme\nLight\nDark\nClickable bio link (1,000+ followers / Business)\nTappable link\n2/3 pinned · 6/ 12 videos\n9:41\nmaya.creates\nMC\n\nMaya Chen\n\n@maya.creates\n\n312\n\nFollowing\n\n248.6K\n\nFollowers\n\n4.2M\n\nLikes\n\nFollow\nMessage\n\nTidal harbor notes\nNew clips Tuesday and Thursday\n\nmayachen.com/links\n\nVideos\nLiked\nPinned\n\nGRWM in 60 seconds\n\n1.4M\nPinned\n\n3 editing tricks "
+      }
+    },
+    {
+      "pr": 17,
+      "tool": "instagram-grid-previewer",
+      "head": "3b3c4d14e49dbe77354625fa83da24068eebb505",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 56,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Preview shows the new display name",
+          "Preview shows the renamed highlight",
+          "feature assertions ran"
+        ],
+        "before": "GRID CROP\n3:4 Tall\n4:5 Portrait\n1:1 Square\nTHEME\nLight\nDark\nOverlay badges\n9 / 18 posts · 1 / 3 pinned\nY\n\n128\n\nPosts\n\n12.4K\n\nFollowers\n\n342\n\nFollowing\n\nyour.account\n\nYour Name Studio\n\nCreator · Design Studio\n\nMaking things worth stopping fo",
+        "after": "GRID CROP\n3:4 Tall\n4:5 Portrait\n1:1 Square\nTHEME\nLight\nDark\nOverlay badges\n9 / 18 posts · 1 / 3 pinned\nY\n\n128\n\nPosts\n\n12.4K\n\nFollowers\n\n342\n\nFollowing\n\nyour.account\n\nTidal Harbor Studio Verify\n\nCreator · Design Studio\n\nMaking things worth stopping for.\nNew posts Tue · Thu · Sat\nDMs open for collabs\n\nyourstudio.example/work\n\nFollow\nMessage\n✨\nTidal trips verif"
+      }
+    },
+    {
+      "pr": 18,
+      "tool": "creator-profile-banners-previewer",
+      "head": "37eb3f03a59e44ed864e0e909e2f19b1a4f8de84",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 55,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Twitch preview shows the filled follower count",
+          "Discord preview shows the default username",
+          "feature assertions ran"
+        ],
+        "before": "Twitch\nDiscord\nGitHub\nSafe zones\nTheme\nDark\nLight\nTwitch is always dark\nNOVAPLAYS\nBrowse · Following\nLog In\nSign Up\nN\n\nNovaPlays\n\nLIVE\n128K followers\n\nFollow\nSubscribe\nTOP NAV COVERS THIS STRIP\nLEFT UI RAIL\nCHANNEL INFO + AVATAR OVERLAP",
+        "after": "Twitch\nDiscord\nGitHub\nSafe zones\nTheme\nDark\nLight\nN\nAdd Friend\nRanked grind — Diamond push tonight\n\nNova\n\n@nova_plays · she/her\n\nABOUT ME\n\nStreamer, speedrunner, and open-source tinkerer. Schedule posted every Monday — come hang out.\n\nROLES\n\nStreamer\nModerator\nEarly Supporter\nAVATAR CUTOUT\nEDIT / MORE"
+      }
+    },
+    {
+      "pr": 19,
+      "tool": "short-video-safe-zone-previewer",
+      "head": "e749a8ac7a160edd934a033db57ac1f92efd53e3",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 50,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Phone preview shows the filled handle",
+          "Shorts preview shows the Shorts top inset annotation",
+          "feature assertions ran"
+        ],
+        "before": "TikTok\nInstagram Reels\nYouTube Shorts\nAll-Platform Universal Safe Zone\n\nDemo 9:16 frame\n\nUpload a vertical video or image to preview it under the real platform UI. Use the test caption to check subtitle placement.\n\nTop 160px\nBottom 480px\nRi",
+        "after": "TikTok\nInstagram Reels\nYouTube Shorts\nAll-Platform Universal Safe Zone\n\nDemo 9:16 frame\n\nUpload a vertical video or image to preview it under the real platform UI. Use the test caption to check subtitle placement.\n\nTop 140px\nBottom 380px\nRight 170px\nLeft 45px\nShorts\nZ\n12.4K\n318\n2,431\n1,024\n\n@zzprobe19\n\nPOV: your caption stays readable in every safe zone #fyp"
+      }
+    },
+    {
+      "pr": 20,
+      "tool": "ig-reel-cover-crop-previewer",
+      "head": "3e8c054090864d5fd1f26bbe2c470690a61ac634",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 56,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Cover crops show the filled headline text",
+          "Account surfaces show the filled username",
+          "feature assertions ran"
+        ],
+        "before": "Dark mode\nCrop guides\nReels UI\n\nOne cover, four crops\n\n1080 x 1920 master rendered as Reels, Feed, and both profile grids at once.\n\nGrid offset 50%\nUpload a 9:16 cover\n4:5 Feed\n3:4 Grid\n1:1 Square\nReels\nReel\n128K views\n48K\n912\nShare\nyour.cr",
+        "after": "Dark mode\nCrop guides\nReels UI\n\nOne cover, four crops\n\n1080 x 1920 master rendered as Reels, Feed, and both profile grids at once.\n\nGrid offset 50%\nUpload a 9:16 cover\n4:5 Feed\n3:4 Grid\n1:1 Square\n\nZZProbe20Title\n\nReels\nReel\n128K views\n48K\n912\nShare\nzzprobe20 avatar\nzzprobe20 avatar\nzzprobe20\nReels Tab\n9:16 - 1080 x 1920 - full vertical frame\nzzprobe20 avata"
+      }
+    },
+    {
+      "pr": 21,
+      "tool": "stories-safe-zone-previewer",
+      "head": "6c177f83300b4b82fbccf4207a3986329c1ad60f",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 51,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Story preview shows the filled handle",
+          "Story preview shows the enabled location sticker",
+          "feature assertions ran"
+        ],
+        "before": "Instagram Stories\nFacebook Stories\nYouTube Shorts\nSnapchat\nTop danger · 250px\nBottom danger · 340px\nSticker-safe zone\nY\nyour.account\n2h\nSend message\nlink.example.com\n\nWeekend plans?\n\nYes\nNo\ncreator\n\nInstagram Stories · 1080×1920 · Top 250px",
+        "after": "Instagram Stories\nFacebook Stories\nYouTube Shorts\nSnapchat\nTop danger · 250px\nBottom danger · 340px\nSticker-safe zone\nZ\nzzprobe21\n2h\nSend message\nlink.example.com\n\nWeekend plans?\n\nYes\nNo\ncreator\nDowntown Cafe\n\nInstagram Stories · 1080×1920 · Top 250px · Bottom 340px · Side margins 5%"
+      }
+    },
+    {
+      "pr": 22,
+      "tool": "youtube-thumbnail-previewer",
+      "head": "9993ae47d5551bdea163a54351bc1d96372ea082",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 71,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "YouTube surfaces show the filled Title A text",
+          "YouTube surfaces show the filled channel name",
+          "feature assertions ran"
+        ],
+        "before": "All Surfaces\nHome Feed Grid\nSuggested Sidebar\nMobile Feed\nSearch Results\nLight\nDark\nA/B Compare\nTimestamp Danger Corner\nWatched Progress Bar\nHome Feed Grid\n\nSurrounded by competing videos — does your thumbnail pop at feed size?\n\nYouTube\nPre",
+        "after": "All Surfaces\nHome Feed Grid\nSuggested Sidebar\nMobile Feed\nSearch Results\nLight\nDark\nA/B Compare\nTimestamp Danger Corner\nWatched Progress Bar\nHome Feed Grid\n\nSurrounded by competing videos — does your thumbnail pop at feed size?\n\nYouTube\nPremium\nSearch\nTHUMBNAIL A · 1280×720\nYour video\n12:34\nZ\nZZProbe22 Title\n\nZZProbe22Channel\n\n148K views • 3 hours ago\nNEW\n\nP"
+      }
+    },
+    {
+      "pr": 23,
+      "tool": "podcast-cover-previewer",
+      "head": "71714861798ffae70294718e7d267038c113ae82",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 90,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Preview mockups show the filled show title",
+          "Preview shows an explicit badge",
+          "feature assertions ran"
+        ],
+        "before": "All Views\nSpotify Dark\nApple Podcasts\nDark\nSafe zones\n\nSize ladder — exact pixels\n\nThe same artwork rendered at 300×300, 160×160, 64×64, 40×40.\n\nThe Daily Circuit\n\nFull · 300×300\n\nDetail / Now Playing\n\nThe Daily Circuit\n\nCard · 160×160\n\nBro",
+        "after": "All Views\nSpotify Dark\nApple Podcasts\nDark\nSafe zones\n\nSize ladder — exact pixels\n\nThe same artwork rendered at 300×300, 160×160, 64×64, 40×40.\n\nZZProbe23 Show\nE\n\nFull · 300×300\n\nDetail / Now Playing\n\nZZProbe23 Show\nE\n\nCard · 160×160\n\nBrowse / Top Charts grid\n\nE\n\nList · 64×64\n\nUp Next / Episode list\n\nE\n\nMini-Player · 40×40\n\nSticky bottom player bar & CarPlay"
+      }
+    },
+    {
+      "pr": 24,
+      "tool": "og-share-card-previewer",
+      "head": "7419d5a198979de46ae1f96777f31bf54146ca92",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 71,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "Share cards show the filled og title text",
+          "Share cards show the filled description text",
+          "feature assertions ran"
+        ],
+        "before": "All 7 Platforms\nFacebook\nX\nLinkedIn\nSlack\nDiscord\nWhatsApp\niMessage\nDark\n\nFACEBOOK\n\n1200 × 630\n\nEXAMPLE.COM\n\nThe Future of Social Media Preview Tools\n\nSee exactly how your link will look before you share it — Open Graph previews for every m",
+        "after": "All 7 Platforms\nFacebook\nX\nLinkedIn\nSlack\nDiscord\nWhatsApp\niMessage\nDark\n\nFACEBOOK\n\n1200 × 630\n\nEXAMPLE.COM\n\nZZProbe24 Title\n\nZZProbe24 description words\n\nX — SUMMARY_LARGE_IMAGE\n\n1200 × 630\nexample.com\nZZProbe24 Title\n\nZZProbe24 description words\n\nexample.com\n\nLINKEDIN\n\n1200 × 630\nZZProbe24 Title\n\nEXAMPLE.COM\n\nSLACK\n\nE\nExample Blog\n\nZZProbe24 Title\n\nZZProbe"
+      }
+    },
+    {
+      "pr": 25,
+      "tool": "meta-tiktok-ad-previewer",
+      "head": "3315969d7d232f94bcd39b3af486cff5577d9a18",
+      "target": "main",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 66,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "preview shows the filled advertiser name",
+          "preview shows the filled headline",
+          "preview shows the picked call to action",
+          "feature assertions ran"
+        ],
+        "before": "Facebook Feed\nInstagram Feed\nInstagram Story\nInstagram Reel\nTikTok In-Feed\nLight\nDark\nSafe zones\nGH\n\nGolden Hour Studio\n\nSponsored\n·\n\nNew season, same slow mornings. Small-batch prints from the coast — free shipping through Sunday on every ",
+        "after": "Facebook Feed\nInstagram Feed\nInstagram Story\nInstagram Reel\nTikTok In-Feed\nLight\nDark\nSafe zones\nQO\n\nQZ Orbit Studio 7391\n\nSponsored\n·\n\nNew season, same slow mornings. Small-batch prints from the coast — free shipping through Sunday on every order over $75.\n\nFeed creative\n\n1080 × 1080 · 1:1\n\nbrand.com\n\nQZ Orbit Headline 7391\n\nSmall-batch coastal prints\n\nShop"
+      }
+    },
+    {
+      "pr": 26,
+      "tool": "google-serp-og-previewer",
+      "head": "4bd532cbb074548f2502450af98c15623a2280d7",
+      "target": "feat/previewer-foundation",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 67,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "preview shows the filled site name",
+          "preview shows the filled title",
+          "preview shows the filled breadcrumb segment",
+          "feature assertions ran"
+        ],
+        "before": "Desktop + Mobile + OG\nDesktop SERP\nMobile SERP\nLight\nDark\n\nDesktop SERP\n\nE\n\nExample Blog\n\nhttps://example.com › blog › social-previewers\n\n⋮\n\nBest Social Media Preview Tools for Marketers\n\n4.8 (142)\n\nDec 21, 2026 — Use this free social previ",
+        "after": "Desktop + Mobile + OG\nDesktop SERP\nMobile SERP\nLight\nDark\n\nDesktop SERP\n\nQ\n\nQZ Orbit Site 7391\n\nhttps://example.com › qz-orbit-7391 › guide\n\n⋮\n\nQZ Orbit Title 7391\n\n4.8 (142)\n\nDec 21, 2026 — Use this free social previewer to check how your posts and links will look on every platform before you publish. Pixel-perfect mockups…\n\nFree Previewer\n\nTest posts on ev"
+      }
+    },
+    {
+      "pr": 27,
+      "tool": "chat-link-bubble-previewer",
+      "head": "c70ed4e305762fb07d3afe5ae1676253081b5f6a",
+      "target": "feat/previewer-foundation",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 51,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "preview shows the filled link title",
+          "preview shows the filled message",
+          "preview shows three platform figures before narrowing",
+          "preview shows exactly one figure after narrowing",
+          "remaining figcaption names WhatsApp",
+          "feature assertions ran"
+        ],
+        "before": "Platform\nAll 3 Side-by-Side\nWhatsApp\nTelegram\niMessage\nTheme\nLight\nDark\nMessage Direction\nOutgoing (Sent)\nIncoming (Received)\nCard Layout Style\nLarge Hero Preview\nCompact Thumbnail\nWhatsApp\nText only\nAM\n\nAlex Morgan\n\nonline\n\nTODAY\n\nThought ",
+        "after": "Platform\nAll 3 Side-by-Side\nWhatsApp\nTelegram\niMessage\nTheme\nLight\nDark\nMessage Direction\nOutgoing (Sent)\nIncoming (Received)\nCard Layout Style\nLarge Hero Preview\nCompact Thumbnail\nWhatsApp\nText only\nAM\n\nAlex Morgan\n\nonline\n\nTODAY\n\nQZ orbit hello 7391\n\nQZ Orbit Title 7391\n\nWhatsApp, Telegram, and iMessage each render the same link differently. Compare large "
+      }
+    },
+    {
+      "pr": 28,
+      "tool": "exportable-bio-page-generator",
+      "head": "585312ef4e60775272ba4b89302ec0bd0efa7dcb",
+      "target": "feat/previewer-foundation",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 76,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "preview shows the filled display name",
+          "preview shows the filled link title",
+          "edited first link shows the filled link title",
+          "edited first link shows the uppercase featured tag",
+          "feature assertions ran"
+        ],
+        "before": "Download index.html\nCopy HTML Code\nMobile\nDesktop\n4.0 KB single file\nAR\nAlex Rivera\n\n@alexrivera\n\nDesigner · Portland\n\nProduct designer and weekend photographer. I share notes on building calm, useful software.\n\nMy website\nFEATURED\nPortfoli",
+        "after": "Download index.html\nCopy HTML Code\nMobile\nDesktop\n4.0 KB single file\nQO\nQZ Orbit Name 7391\n\n@alexrivera\n\nDesigner · Portland\n\nProduct designer and weekend photographer. I share notes on building calm, useful software.\n\nQZ Orbit Link 7391\nFEATURED\nPortfolio, writing, and talks\nLatest video\nWatch the new studio tour\nBook a call\nSay hello — I reply within a day"
+      }
+    },
+    {
+      "pr": 29,
+      "tool": "utm-qr-builder",
+      "head": "3b89c088d257a191a47bff29d372e9bb2adb266c",
+      "target": "feat/previewer-foundation",
+      "buildExit": 0,
+      "appTypesExit": 0,
+      "vitestPassed": 64,
+      "browser": {
+        "checks": [
+          "unused test origin",
+          "search opens tool",
+          "sidebar opens tool",
+          "direct URL opens tool",
+          "updated QR image renders",
+          "preview shows the normalized campaign parameter",
+          "preview shows the filled caption",
+          "feature assertions ran"
+        ],
+        "before": "Download QR PNG\nDownload QR SVG\n\nCampaign QR code\n\nScan to visit our landing page\n\nhttps://example.com/landing?utm_source=instagram&utm_medium=social-bio&utm_campaign=spring-launch",
+        "after": "Download QR PNG\nDownload QR SVG\n\nCampaign QR code\n\nQZ Orbit Caption 7391\n\nhttps://example.com/landing?utm_source=instagram&utm_medium=social-bio&utm_campaign=qz-orbit-7391"
+      }
+    }
+  ]
+}
