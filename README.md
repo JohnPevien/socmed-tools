@@ -22,7 +22,7 @@ pnpm install
 Open the folder in a coding agent that reads `AGENTS.md`, such as Claude Code or Codex, and ask:
 
 - **Images:** paste a post script and say "make this a carousel".
-- **YouTube:** paste a link and say "turn this into posts".
+- **YouTube:** paste a link and say "turn this into posts". The agent brings you post ideas to talk through, then writes the posts from your take.
 
 The agent creates `brands/<brand>/` for your brand details and finished posts. Git ignores that folder, so it stays on your machine.
 
