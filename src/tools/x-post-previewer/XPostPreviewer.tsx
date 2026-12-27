@@ -156,8 +156,8 @@ function createTweet(text = ""): TweetState {
     ],
     pollTimeLeft: "23 hours left",
     pollEnded: false,
-    quoteName: "Maya Chen",
-    quoteHandle: "mayabuilds",
+    quoteName: "John Doe",
+    quoteHandle: "johndoe",
     quoteAvatar: "",
     quoteVerified: "blue",
     quoteTimestamp: "Mar 4",
@@ -175,8 +175,8 @@ const FIRST_TWEET_ID = "first-tweet";
 
 const DEFAULT_STATE: XPostState = {
   theme: "light",
-  displayName: "Alex Rivera",
-  handle: "alexbuilds",
+  displayName: "Jane Doe",
+  handle: "janedoe",
   avatarUrl: "",
   verified: "blue",
   timestamp: "2h",
@@ -187,7 +187,7 @@ const DEFAULT_STATE: XPostState = {
   tweets: [
     {
       ...createTweet(
-        "We rebuilt our landing page in a weekend and signups jumped 38%. No agency, no six-week roadmap — just drafts, deletes, and one honest A/B test. Thread with the full breakdown 👇 #buildinpublic @maya",
+        "We rebuilt our landing page in a weekend and signups jumped 38%. No agency, no six-week roadmap — just drafts, deletes, and one honest A/B test. Thread with the full breakdown 👇 #buildinpublic @johndoe",
       ),
       id: FIRST_TWEET_ID,
     },
@@ -781,7 +781,7 @@ export default function XPostPreviewer() {
             id="x-display-name"
             value={state.displayName}
             onChange={(event) => updateField("displayName", event.target.value)}
-            placeholder="Alex Rivera"
+            placeholder="Jane Doe"
           />
         </Field>
         <Field label="Handle" htmlFor="x-handle">
@@ -789,7 +789,7 @@ export default function XPostPreviewer() {
             id="x-handle"
             value={state.handle}
             onChange={(event) => updateField("handle", event.target.value)}
-            placeholder="@alexbuilds"
+            placeholder="@janedoe"
           />
         </Field>
         <Field label="Avatar">
@@ -1113,7 +1113,7 @@ export default function XPostPreviewer() {
                   onChange={(event) =>
                     updateTweet(activeTweet.id, { quoteHandle: event.target.value })
                   }
-                  placeholder="@mayabuilds"
+                  placeholder="@johndoe"
                 />
               </Field>
               <Field label="Quoted avatar">
