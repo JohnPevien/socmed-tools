@@ -33,15 +33,15 @@ browse status
 Get-Item package.json, dist/index.html, dist/vite.svg, node_modules/vite/dist/node/index.js, $check
 ```
 
-Check that the extension is connected to the intended browser. Confirm the build came from the requested revision. Rebuild after changing revisions. An existing draft or other local storage on the chosen origin stops the check.
+Check that the extension is connected to the intended browser. Confirm the build came from the requested revision. Rebuild after changing revisions. Existing local storage or a Socmed Tools database on the chosen origin stops the check.
 
 ## Drive
 
-Run the corresponding case from the feature map. For example, to test the Threads PR, run this command on its head.
+Run the corresponding case from the feature map. On main, run the X case to check the shared workspace, uploads, export and mobile navigation.
 
 ```powershell
-node $check threads-post-previewer
-if ($LASTEXITCODE) { throw "Threads check failed" }
+node $check x-post-previewer
+if ($LASTEXITCODE) { throw "X workspace check failed" }
 ```
 
 Each case runs through `browse execute --file -`. The runner searches the directory by ID, opens the result, reopens the tool through the sidebar, then reloads its direct URL. The JavaScript block in the feature file changes visible controls and checks the resulting preview. Review edits to these blocks before execution.
@@ -59,8 +59,8 @@ An absent tool must have no matching directory card and must show **Tool not fou
 
 Keep raw logs and temporary builds in the session's scratch directory. Save the finished report and sanitized evidence under a dated folder in this skill's `reports/` directory. Link to the case files and include the tested revisions. Omit private data and machine paths. A passing head returns `PASS`, the tool ID, the assertions and preview excerpts before and after the edits. A missing-tool baseline returns `ABSENT` and the ID. Require exit code zero and a matching verdict for every requested ID.
 
-Report a failed assertion with the exact step and observed result. Treat missing builds, disconnected browsers and missing verdicts as inconclusive. These checks cover the named interactions. For additional claims about exports, uploads or saved drafts, exercise those actions separately and verify the resulting file or reloaded state.
+Report a failed assertion with the exact step and observed result. Treat missing builds, disconnected browsers and missing verdicts as inconclusive. These checks cover the named interactions. The X case exercises the clipboard fallback and captures the PNG before it reaches disk. Check operating system clipboard and file handling separately when needed.
 
 ## Cleanup
 
-The runner closes its own tab and Vite server on completion or failure. It removes the test draft, theme and brand profile keys on an initially empty origin. Keep the session evidence. If the CLI is interrupted, use `browse tabs` to identify the tab by its test URL and close only that tab with `browse tabs close --tab <id>`.
+The runner closes its own tab and Vite server on completion or failure. It removes the test database, draft, theme and brand profile keys on an initially empty origin. Keep the session evidence. If the CLI is interrupted, use `browse tabs` to identify the tab by its test URL and close only that tab with `browse tabs close --tab <id>`.

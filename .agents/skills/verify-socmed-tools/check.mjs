@@ -10,7 +10,12 @@ if (!ids.length || ids.some(id => !/^[a-z0-9-]+$/.test(id))) throw Error('Pass a
 const pkg = JSON.parse(await readFile('package.json', 'utf8'))
 if (pkg.name !== 'socmed-tools') throw Error('Run from the Socmed Tools build root')
 const { preview } = await import(pathToFileURL(resolve('node_modules/vite/dist/node/index.js')))
-const server = await preview({ preview: { host: '127.0.0.1', port: 0, strictPort: true, open: false } })
+const server = await preview({
+  preview: {
+    host: '127.0.0.1', port: 0, strictPort: true, open: false,
+    headers: { 'Permissions-Policy': 'clipboard-write=()' },
+  },
+})
 try {
   const origin = 'http://127.0.0.1:' + server.httpServer.address().port
   for (const id of ids) {
@@ -32,7 +37,7 @@ const search = main.locator('[aria-label="Search tools"]')
 const key = 'socmed:draft:' + id
 let fresh = false
 try {
-  fresh = await page.evaluate(() => localStorage.length === 0)
+  fresh = await page.evaluate(async () => localStorage.length === 0 && !(await indexedDB.databases()).some(db => db.name === 'socmed-tools-db'))
   check(fresh, "unused test origin")
   await page.goto(origin + "/#/")
   await search.waitFor({timeout: 7000})
@@ -69,8 +74,13 @@ try {
   try {
     if (fresh) {
       await page.goto(origin + "/vite.svg")
-      await page.evaluate(k => {
+      await page.evaluate(async k => {
         for (const item of [k, "socmed:theme", "socmed:brand-profile"]) localStorage.removeItem(item)
+        await new Promise((resolve, reject) => {
+          const request = indexedDB.deleteDatabase("socmed-tools-db")
+          request.onsuccess = () => resolve()
+          request.onerror = request.onblocked = () => reject(Error("Could not remove test database"))
+        })
       }, key)
     }
   } finally { await page.close() }

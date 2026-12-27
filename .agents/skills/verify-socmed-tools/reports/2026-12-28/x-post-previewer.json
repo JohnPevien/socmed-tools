@@ -1,0 +1,33 @@
+{
+  "tool": "x-post-previewer",
+  "head": "edca11105ddd86a602a0ad51cf86c7ef4945db60",
+  "baseline": "124d973ff8bf1a2cdef4f5e4d5e1e6ad3fa288a3",
+  "baselineResult": "ABSENT",
+  "headResult": "PASS",
+  "browser": {
+    "checks": [
+      "unused test origin",
+      "search opens tool",
+      "sidebar opens tool",
+      "direct URL opens tool",
+      "edited post appears in preview",
+      "draft survives reload",
+      "share URL targets this tool",
+      "reset restores editor and preview",
+      "shared URL restores the edited post",
+      "viewing a share preserves the reset draft",
+      "saved brand applies after reload",
+      "saved avatar renders",
+      "invalid file is rejected",
+      "attachment displays with alt text",
+      "valid file clears the error",
+      "download offers the expected PNG",
+      "2x PNG 1196x898 for 598x449 card",
+      "mobile navigation opens X and closes the drawer",
+      "no horizontal page overflow at 390px",
+      "feature assertions ran"
+    ],
+    "before": "Light\nDim\nLights Out\nJ\nJane Doe\n@janedoe\n· 2h\n\nWe rebuilt our landing page in a weekend and signups jumped 38%. No agency, no six-week roadmap — just drafts, deletes, and one honest A/B test. Thread with the full breakdown 👇 #buildinpublic",
+    "after": "Light\nDim\nLights Out\nHarbor Studio\n@harborverify\n· 2h\n\nWe rebuilt our landing page in a weekend and signups jumped 38%. No agency, no six-week roadmap — just drafts, deletes, and one honest A/B test. Thread with the full breakdown 👇 #buildinpublic @johndoe\n\nALT\n48\n312\n2.8K\n184K"
+  }
+}

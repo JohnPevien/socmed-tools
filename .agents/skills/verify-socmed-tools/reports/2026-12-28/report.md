@@ -1,5 +1,13 @@
 # Socmed Tools verification results, December 28, 2026
 
+## Main branch
+
+The [X post case](../../features/x-post-previewer.md) passed on `edca111`. The tool was absent on `124d973`. The [browser results](x-post-previewer.json) cover draft recovery, reset, the share-link fallback, saved brand details and avatar, image validation and mobile navigation at 390px. The export produced a 1196 × 898 PNG for a 598 × 449 card. The test inspected the image before disk download.
+
+The build, app type check and 88 Vitest tests passed. ESLint reported three React Fast Refresh warnings. All eight Node script tests passed on rerun after Chrome failed to capture one screenshot on the first run.
+
+## Pending PRs
+
 All 26 PR heads passed the mapped browser checks, Vite build, Vitest and app TypeScript checks. Each tool was absent on its recorded base and target branch tip. The Vitest counts include shared tests repeated across PRs.
 
 The [browser and test evidence](evidence.json) includes full commit IDs, assertions and before-and-after preview excerpts. The [feature map](../../features/README.md) links to the exact inputs. Each build ran on its own local origin with synthetic data.

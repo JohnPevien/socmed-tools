@@ -1,9 +1,10 @@
 # Socmed Tools verification map
 
-Run the matching case against a build that contains the tool. Each link opens its browse CLI check.
+Run the [X post and shared workspace check](x-post-previewer.md) on main. For a pending PR, use a build containing that tool. Each link opens its browse CLI check.
 
 | PR | Tool | Target |
 | --- | --- | --- |
+| [#3](https://github.com/JohnPevien/socmed-tools/pull/3) | [X (Tweet) Post Previewer](x-post-previewer.md) | `main` |
 | [#4](https://github.com/JohnPevien/socmed-tools/pull/4) | [Threads Post & Reply Previewer](threads-post-previewer.md) | `main` |
 | [#5](https://github.com/JohnPevien/socmed-tools/pull/5) | [Instagram Feed Post Previewer](instagram-feed-previewer.md) | `main` |
 | [#6](https://github.com/JohnPevien/socmed-tools/pull/6) | [LinkedIn Post & Document Previewer](linkedin-post-previewer.md) | `main` |
